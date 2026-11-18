@@ -4,6 +4,7 @@ import Problem from "@/features/home/components/Problem";
 import MeetGeazy from "@/features/home/components/MeetGeazy";
 import HowItWorks from "@/features/home/components/HowItWorks";
 import CTA from "@/features/home/components/CTA";
+import Footer from "@/features/home/components/Footer";
 
 const Home = () => {
   return (
@@ -16,6 +17,7 @@ const Home = () => {
         <HowItWorks />
         <CTA />
       </main>
+      <Footer />
     </>
   );
 };
