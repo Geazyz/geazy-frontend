@@ -1,9 +1,13 @@
 import Navbar from "@/shared/components/Navbar";
+import Hero from "@/features/home/components/Hero";
 
 const Home = () => {
   return (
     <>
-     <Navbar />
+      <Navbar />
+      <main>
+        <Hero />
+      </main>
     </>
   );
 };
