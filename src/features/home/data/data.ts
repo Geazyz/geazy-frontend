@@ -26,3 +26,30 @@ export const challenges = [
       "Menentukan menu yang sesuai usia, bervariasi, dan memakai bahan di rumah bisa membingungkan.",
   },
 ];
+
+export const steps = [
+  {
+    id: 1,
+    title: "Buat Profil Si Kecil",
+    description:
+      "Masukkan informasi dasar anak untuk pengalaman yang lebih personal.",
+  },
+  {
+    id: 2,
+    title: "Pantau Pertumbuhan",
+    description:
+      "Catat berat dan panjang badan untuk memahami perkembangan anak.",
+  },
+  {
+    id: 3,
+    title: "Catat Makanan Harian",
+    description:
+      "Tuliskan makanan yang dikonsumsi si kecil untuk mengetahui perkiraan asupan gizinya.",
+  },
+  {
+    id: 4,
+    title: "Temukan Menu MPASI",
+    description:
+      "Dapatkan ide menu sesuai usia, asupan, dan bahan yang tersedia di rumah.",
+  },
+];
