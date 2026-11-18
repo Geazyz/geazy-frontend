@@ -47,14 +47,14 @@ const Navbar = () => {
         <div className="hidden items-center gap-3 md:flex">
           <Link
             href="/login"
-            className="border-primary-dark bg-accent text-primary flex h-10 min-w-27.5 items-center justify-center rounded-xl border-2 px-6 text-xl transition-colors hover:bg-[#EDCC94]"
+            className="border-primary-dark bg-accent text-primary flex h-10 min-w-27.5 items-center justify-center rounded-xl border-2 px-6 text-xl transition-all duration-300 ease-out hover:-translate-y-1 hover:bg-[#EDCC94] hover:shadow-md active:translate-y-0 active:scale-95 active:shadow-none"
           >
             Masuk
           </Link>
 
           <Link
             href="/register"
-            className="text-primary hover:bg-accent border-primary-dark flex h-10 min-w-27.5 items-center justify-center rounded-xl border-2 px-6 text-xl transition-colors"
+            className="text-primary border-primary-dark hover:bg-accent flex h-10 min-w-27.5 items-center justify-center rounded-xl border-2 px-6 text-xl transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-md active:translate-y-0 active:scale-95 active:shadow-none"
           >
             Mulai
           </Link>
