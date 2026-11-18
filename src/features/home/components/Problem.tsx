@@ -1,33 +1,6 @@
 import { Card, CardContent } from "@/shared/components/ui/card";
-import { ChartNoAxesCombined, NotebookText, Soup } from "lucide-react";
 import Image from "next/image";
-
-const challenges = [
-  {
-    icon: ChartNoAxesCombined,
-    iconBg: "bg-[#C9E7C2]",
-    iconColor: "text-primary",
-    title: "Tumbuhnya sudah sesuai belum, ya?",
-    description:
-      "Hasil timbang dan grafik pertumbuhan terkadang sulit dipahami tanpa penjelasan yang sederhana.",
-  },
-  {
-    icon: NotebookText,
-    iconBg: "bg-[#D7802F]/40",
-    iconColor: "text-[#7F4F23]",
-    title: "Gizinya hari ini sudah cukup?",
-    description:
-      "Mengetahui kandungan nutrisi dari setiap suapan bukan hal yang mudah dilakukan setiap hari.",
-  },
-  {
-    icon: Soup,
-    iconBg: "bg-[#D04D4D]/40",
-    iconColor: "text-[#861D1D]",
-    title: "Besok masa MPASI apa lagi, ya?",
-    description:
-      "Menentukan menu yang sesuai usia, bervariasi, dan memakai bahan di rumah bisa membingungkan.",
-  },
-];
+import { challenges } from "@/features/home/data/data";
 
 const Problem = () => {
   return (
@@ -90,10 +63,6 @@ const Problem = () => {
                 <div
                   className="h-2.5 w-full overflow-hidden rounded-full bg-[#7F4F23]/60"
                   role="progressbar"
-                  aria-label="Keragaman makanan anak"
-                  aria-valuenow={48.3}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
                 >
                   <div className="h-full w-[48.3%] rounded-full bg-[#7F4F23]" />
                 </div>
@@ -115,10 +84,7 @@ const Problem = () => {
               </p>
               <div className="mt-auto flex items-center gap-2 pt-5 pb-3">
                 <span className="shrink-0 text-xs font-semibold">6 bln</span>
-                <div
-                  className="h-2 w-full overflow-hidden rounded-full bg-[#D04D4D]/60"
-                  aria-hidden="true"
-                >
+                <div className="h-2 w-full overflow-hidden rounded-full bg-[#D04D4D]/60">
                   <div className="h-full w-1/2 rounded-full bg-[#D04D4D]" />
                 </div>
                 <span className="shrink-0 text-xs font-semibold">23 bln</span>
