@@ -2,18 +2,7 @@ import { cacheLife } from "next/cache";
 import Image from "next/image";
 import Link from "next/link";
 import { Heart } from "lucide-react";
-
-const navigationLinks = [
-  { label: "Beranda", href: "#hero" },
-  { label: "Permasalahan Gizi", href: "#problem" },
-  { label: "Tentang Geazy", href: "#about" },
-  { label: "Cara Kerja", href: "#how-it-works" },
-];
-
-const accountLinks = [
-  { label: "Masuk", href: "/login" },
-  { label: "Daftar Akun", href: "/register" },
-];
+import { accountLinks, navigationLinks } from "@/features/home/data/data";
 
 const Footer = async () => {
   "use cache";

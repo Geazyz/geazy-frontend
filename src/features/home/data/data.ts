@@ -53,3 +53,15 @@ export const steps = [
       "Dapatkan ide menu sesuai usia, asupan, dan bahan yang tersedia di rumah.",
   },
 ];
+
+export const navigationLinks = [
+  { label: "Beranda", href: "#hero" },
+  { label: "Permasalahan Gizi", href: "#problem" },
+  { label: "Tentang Geazy", href: "#about" },
+  { label: "Cara Kerja", href: "#how-it-works" },
+];
+
+export const accountLinks = [
+  { label: "Masuk", href: "/login" },
+  { label: "Daftar Akun", href: "/register" },
+];
