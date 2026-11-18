@@ -1,4 +1,5 @@
-import { ArrowRight, Link } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import Link from "next/link";
 import Image from "next/image";
 
 const MeetGeazy = () => {
@@ -33,7 +34,7 @@ const MeetGeazy = () => {
           </p>
           <Link
             href="/register"
-            className="group border-primary-dark bg-accent text-primary mt-8 flex w-full max-w-75 cursor-pointer items-center justify-center gap-6 rounded-xl border px-5 py-3 text-center text-xl font-medium transition-all duration-300 ease-out hover:-translate-y-1 hover:bg-[#EDCC94] hover:shadow-md active:translate-y-0 active:scale-95 active:shadow-none lg:mt-12"
+            className="group border-primary-dark bg-accent text-primary mt-8 flex w-full max-w-75 cursor-pointer items-center justify-center gap-6 rounded-xl border px-3 py-3 text-center text-xl font-medium transition-all duration-300 ease-out hover:-translate-y-1 hover:bg-[#EDCC94] hover:shadow-md active:translate-y-0 active:scale-95 active:shadow-none lg:mt-12"
           >
             Jelajahi Geazy
             <ArrowRight className="size-5 stroke-[1.8] transition-transform duration-300 group-hover:translate-x-1 group-active:translate-x-0" />
