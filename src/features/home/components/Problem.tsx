@@ -29,21 +29,6 @@ const challenges = [
   },
 ];
 
-const ChildIcon = ({ className }: { className?: string }) => {
-  return (
-    <svg
-      viewBox="0 0 24 32"
-      fill="currentColor"
-      className={className}
-      aria-hidden="true"
-    >
-      <circle cx="12" cy="5" r="4.5" />
-
-      <path d="M8 11C9 10 15 10 16 11L21 21C22 23 19 24 18 22L16 18V24L15 30C15 33 11.5 32 11.5 30V24H10.5V30C10.5 32 7 33 7 30L6 24V18L4 22C3 24 0 23 1 21L6 12Z" />
-    </svg>
-  );
-};
-
 const Problem = () => {
   return (
     <section
