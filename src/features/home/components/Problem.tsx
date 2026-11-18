@@ -1,5 +1,6 @@
 import { Card, CardContent } from "@/shared/components/ui/card";
 import { ChartNoAxesCombined, NotebookText, Soup } from "lucide-react";
+import Image from "next/image";
 
 const challenges = [
   {
@@ -71,13 +72,20 @@ const Problem = () => {
               <p className="mt-4 text-sm leading-relaxed font-medium lg:text-base">
                 Hampir 1 dari 5 balita di Indonesia mengalami stunting pada 2024
               </p>
-              <div className="mt-auto flex items-center gap-3 pt-8">
-                {Array.from({ length: 5 }).map((_, index) => (
-                  <ChildIcon
+              <div className="mt-auto flex items-center gap-1 pt-8">
+                <Image
+                  src="person-1.svg"
+                  alt="person orange"
+                  width={54}
+                  height={70}
+                />
+                {Array.from({ length: 4 }).map((_, index) => (
+                  <Image
                     key={index}
-                    className={`h-11 w-8 ${
-                      index === 0 ? "text-[#B77750]" : "text-[#9BB994]"
-                    }`}
+                    src="/person-2.svg"
+                    alt="person orange"
+                    width={54}
+                    height={70}
                   />
                 ))}
               </div>
