@@ -17,31 +17,27 @@ const Hero = () => {
               <span className="text-secondary-dark block">Dimulai dari</span>
               <span className="text-secondary-dark block">Suapan Pertama</span>
             </h1>
-
             <p className="mt-8 max-w-140 text-sm leading-relaxed text-[#454B42] sm:text-base lg:mt-12 lg:leading-[1.9]">
               Temani setiap langkah pertumbuhan si kecil dengan pemantauan
               tumbuh kembang, pencatatan gizi, dan rekomendasi MPASI yang
               personal dengan Geazy.
             </p>
-
-            <div className="mt-8 flex w-full max-w-120 items-center gap-3 lg:mt-12">
+            <div className="mt-8 flex w-full max-w-120 items-center gap-2 lg:mt-12">
               <Link
                 href="/login"
-                className="group border-primary-dark bg-accent text-primary flex w-full items-center justify-center gap-2 rounded-xl border px-5 py-3 text-center text-xl font-medium transition-all duration-300 ease-out hover:-translate-y-1 hover:bg-[#EDCC94] hover:shadow-md active:translate-y-0 active:scale-95 active:shadow-none"
+                className="group border-primary-dark bg-accent text-primary flex w-full items-center justify-center gap-1 rounded-xl border px-3 py-3 text-center text-sm font-medium transition-all duration-300 ease-out hover:-translate-y-1 hover:bg-[#EDCC94] hover:shadow-md active:translate-y-0 active:scale-95 active:shadow-none sm:gap-2 sm:px-5 sm:text-xl"
               >
                 Masuk Sekarang
-                <ArrowRight className="size-5 stroke-[1.8] transition-transform duration-300 group-hover:translate-x-1 group-active:translate-x-0" />
+                <ArrowRight className="hidden size-4 stroke-[1.8] transition-transform duration-300 group-hover:translate-x-1 group-active:translate-x-0 sm:block sm:size-5" />
               </Link>
-
               <Link
                 href="/register"
-                className="text-primary border-primary-dark hover:bg-secondary/30 flex w-full items-center justify-center rounded-xl border px-5 py-3 text-center text-xl font-medium transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-md active:translate-y-0 active:scale-95 active:shadow-none"
+                className="text-primary border-primary-dark hover:bg-secondary/30 flex w-full items-center justify-center rounded-xl border px-5 py-3 text-center text-sm font-medium transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-md active:translate-y-0 active:scale-95 active:shadow-none sm:text-xl"
               >
                 Kenali Geazy
               </Link>
             </div>
           </div>
-
           <div className="relative flex w-full items-center justify-center">
             <Image
               src="/hero.webp"
