@@ -16,7 +16,9 @@ const RecoveryLayout = ({ children }: { children: ReactNode }) => {
             draggable={false}
           />
 
-          <span className="text-primary text-2xl font-extrabold">geazy.</span>
+          <span className="text-primary-dark text-2xl font-extrabold">
+            GEAZY
+          </span>
         </Link>
 
         <div className="border-primary-dark/20 w-full rounded-3xl border bg-white p-5 shadow-[0_3px_12px_rgba(0,0,0,0.05)] sm:rounded-[32px] sm:p-10">
