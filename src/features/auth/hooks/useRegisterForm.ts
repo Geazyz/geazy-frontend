@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import {
   useForm,
   type SubmitErrorHandler,
@@ -7,10 +8,16 @@ import {
 } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "@/shared/components/ui/toast";
+import { getAuthErrorMessage } from "@/shared/lib/api-error";
 import { registerSchema } from "@/features/auth/schemas/auth.schema";
+import { useRegisterMutation } from "@/shared/repository/auth/query";
 import type { RegisterFormData } from "@/features/auth/types/type";
+import type { RegisterRequestDTO } from "@/shared/repository/auth/dto";
 
 export const useRegisterForm = () => {
+  const router = useRouter();
+  const registerMutation = useRegisterMutation();
+
   const {
     register,
     handleSubmit,
@@ -18,6 +25,7 @@ export const useRegisterForm = () => {
   } = useForm<RegisterFormData>({
     resolver: zodResolver(registerSchema),
     mode: "onTouched",
+
     defaultValues: {
       name: "",
       email: "",
@@ -26,21 +34,31 @@ export const useRegisterForm = () => {
     },
   });
 
-  const onSubmit: SubmitHandler<RegisterFormData> = async () => {
+  const onSubmit: SubmitHandler<RegisterFormData> = async (data) => {
     try {
-      // TODO: Integrasikan dengan API register.
+      const payload: RegisterRequestDTO = {
+        name: data.name,
+        email: data.email,
+        password: data.password,
+      };
+
+      await registerMutation.mutateAsync(payload);
 
       toast.add({
-        title: "Registrasi Belum Tersedia",
-        description: "Registrasi belum terhubung dengan server.",
-        type: "info",
+        title: "Registrasi Berhasil",
+        description: "Akun berhasil dibuat. Silakan masuk.",
+        type: "success",
       });
-    } catch {
+
+      router.replace("/login");
+    } catch (error) {
       toast.add({
         title: "Registrasi Gagal",
-        description: "Terjadi kesalahan. Silakan coba kembali.",
+        description: getAuthErrorMessage(error, "register"),
         type: "error",
       });
+    } finally {
+      registerMutation.reset();
     }
   };
 
@@ -53,12 +71,13 @@ export const useRegisterForm = () => {
         errors.password?.message ??
         errors.confirmPassword?.message ??
         "Periksa kembali data yang kamu masukkan.",
+
       type: "error",
     });
   };
 
   const handleGoogleRegister = () => {
-    // TODO: Integrasikan Google OAuth.
+    // TODO: Integrasikan Google OAuth dengan backend.
 
     toast.add({
       title: "Google Register Belum Tersedia",
@@ -70,7 +89,7 @@ export const useRegisterForm = () => {
   return {
     register,
     errors,
-    isSubmitting,
+    isSubmitting: isSubmitting || registerMutation.isPending,
     handleRegister: handleSubmit(onSubmit, onError),
     handleGoogleRegister,
   };

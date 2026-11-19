@@ -1,17 +1,23 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import {
   useForm,
   type SubmitErrorHandler,
   type SubmitHandler,
 } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-
 import { toast } from "@/shared/components/ui/toast";
+import { getAuthErrorMessage } from "@/shared/lib/api-error";
 import { loginSchema } from "@/features/auth/schemas/auth.schema";
+import { useLoginMutation } from "@/shared/repository/auth/query";
 import type { LoginFormData } from "@/features/auth/types/type";
+import type { LoginRequestDTO } from "@/shared/repository/auth/dto";
 
 export const useLoginForm = () => {
+  const router = useRouter();
+  const loginMutation = useLoginMutation();
+
   const {
     register,
     handleSubmit,
@@ -19,6 +25,7 @@ export const useLoginForm = () => {
   } = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
     mode: "onTouched",
+
     defaultValues: {
       email: "",
       password: "",
@@ -28,37 +35,48 @@ export const useLoginForm = () => {
 
   const onSubmit: SubmitHandler<LoginFormData> = async (data) => {
     try {
-      // TODO: Integrasikan dengan API login.
-      // await login(data);
+      const payload: LoginRequestDTO = {
+        email: data.email,
+        password: data.password,
+        remember: data.remember,
+      };
+
+      await loginMutation.mutateAsync(payload);
 
       toast.add({
-        title: "Login belum tersedia",
-        description: "Autentikasi belum terhubung dengan server.",
-        type: "info",
+        title: "Berhasil Masuk",
+        description: "Selamat datang kembali di Geazy!",
+        type: "success",
       });
-    } catch {
+
+      router.replace("/dashboard");
+    } catch (error) {
       toast.add({
         title: "Gagal Masuk",
-        description: "Terjadi kesalahan. Silakan coba kembali.",
+        description: getAuthErrorMessage(error, "login"),
         type: "error",
       });
+    } finally {
+      loginMutation.reset();
     }
   };
 
   const onError: SubmitErrorHandler<LoginFormData> = (errors) => {
     toast.add({
       title: "Validasi Gagal",
+
       description:
         errors.email?.message ??
         errors.password?.message ??
         errors.remember?.message ??
         "Periksa kembali data yang kamu masukkan.",
+
       type: "error",
     });
   };
 
   const handleGoogleLogin = () => {
-    // TODO: Integrasikan Google OAuth.
+    // TODO: Integrasikan Google OAuth dengan backend.
 
     toast.add({
       title: "Google Login Belum Tersedia",
@@ -70,7 +88,7 @@ export const useLoginForm = () => {
   return {
     register,
     errors,
-    isSubmitting,
+    isSubmitting: isSubmitting || loginMutation.isPending,
     handleLogin: handleSubmit(onSubmit, onError),
     handleGoogleLogin,
   };
