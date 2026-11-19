@@ -24,8 +24,15 @@ export const registerSchema = z
       .trim()
       .min(2, "Nama lengkap minimal 2 karakter")
       .max(100, "Nama lengkap maksimal 100 karakter"),
-    email: emailSchema,
-    password: passwordSchema,
+    email: z
+      .string()
+      .trim()
+      .min(1, "Alamat email wajib diisi")
+      .pipe(z.email("Format alamat email tidak valid")),
+    password: z
+      .string()
+      .min(8, "Kata sandi minimal 8 karakter")
+      .max(128, "Kata sandi maksimal 128 karakter"),
     confirmPassword: z.string().min(1, "Konfirmasi kata sandi wajib diisi"),
   })
   .refine((data) => data.password === data.confirmPassword, {

@@ -1,57 +1,73 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { ArrowRight, Mail, UserRound } from "lucide-react";
-
+import { ArrowRight, Mail, UserRound, LoaderCircle } from "lucide-react";
+import { useForm, type SubmitErrorHandler } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/shared/components/ui/button";
+import { toast } from "@/shared/components/ui/toast";
 import AuthInput from "@/features/auth/components/AuthInput";
 import PasswordInput from "@/features/auth/components/PasswordInput";
 import GoogleButton from "@/features/auth/components/GoogleButton";
 import AuthDivider from "@/features/auth/components/AuthDivider";
+import { registerSchema } from "@/features/auth/schemas/auth.schema";
+import type { RegisterFormData } from "@/features/auth/types/type";
 
 const RegisterForm = () => {
-  const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<RegisterFormData>({
+    resolver: zodResolver(registerSchema),
+    mode: "onTouched",
+    defaultValues: {
+      name: "",
+      email: "",
+      password: "",
+      confirmPassword: "",
+    },
+  });
 
-  const handleRegister = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const onSubmit = async () => {
+    try {
+      // TODO: Integrasikan dengan API register.
 
-    setError("");
-    setMessage("");
-
-    const formData = new FormData(event.currentTarget);
-
-    const data = {
-      name: String(formData.get("name") ?? "").trim(),
-      email: String(formData.get("email") ?? ""),
-      password: String(formData.get("password") ?? ""),
-      confirmPassword: String(formData.get("confirmPassword") ?? ""),
-    };
-
-    if (!data.name) {
-      setError("Nama lengkap wajib diisi.");
-      return;
+      toast.add({
+        title: "Registrasi Belum Tersedia",
+        description: "Registrasi belum terhubung dengan server.",
+        type: "info",
+      });
+    } catch {
+      toast.add({
+        title: "Registrasi Gagal",
+        description: "Terjadi kesalahan. Silakan coba kembali.",
+        type: "error",
+      });
     }
+  };
 
-    if (data.password.length < 8) {
-      setError("Kata sandi minimal 8 karakter.");
-      return;
-    }
-
-    if (data.password !== data.confirmPassword) {
-      setError("Konfirmasi kata sandi tidak sesuai.");
-      return;
-    }
-
-    // TODO: Kirim data ke API register.
-    setMessage("Registrasi belum terhubung dengan server.");
+  const onError: SubmitErrorHandler<RegisterFormData> = (errors) => {
+    toast.add({
+      title: "Validasi Gagal",
+      description:
+        errors.name?.message ??
+        errors.email?.message ??
+        errors.password?.message ??
+        errors.confirmPassword?.message ??
+        "Periksa kembali data yang kamu masukkan.",
+      type: "error",
+    });
   };
 
   const handleGoogleRegister = () => {
     // TODO: Integrasikan Google OAuth.
-    setError("");
-    setMessage("Google OAuth belum terhubung.");
+
+    toast.add({
+      title: "Google Register Belum Tersedia",
+      description: "Google OAuth belum terhubung.",
+      type: "info",
+    });
   };
 
   return (
@@ -74,79 +90,81 @@ const RegisterForm = () => {
 
       <AuthDivider label="atau daftar dengan email" />
 
-      <form onSubmit={handleRegister} className="flex flex-col gap-4">
+      <form
+        onSubmit={handleSubmit(onSubmit, onError)}
+        className="flex flex-col gap-4"
+        noValidate
+      >
         <AuthInput
           id="name"
-          name="name"
           label="Nama Lengkap"
           icon={UserRound}
           type="text"
           placeholder="Masukkan nama lengkap"
           autoComplete="name"
-          required
+          error={errors.name?.message}
+          disabled={isSubmitting}
+          {...register("name")}
         />
 
         <AuthInput
           id="email"
-          name="email"
           label="Alamat Email"
           icon={Mail}
           type="email"
           placeholder="Masukkan alamat email"
           autoComplete="email"
-          required
+          error={errors.email?.message}
+          disabled={isSubmitting}
+          {...register("email")}
         />
 
         <div className="flex flex-col gap-1.5">
           <PasswordInput
             id="password"
-            name="password"
             label="Kata Sandi"
             placeholder="Buat kata sandi"
             autoComplete="new-password"
-            aria-describedby="password-hint"
-            minLength={8}
-            required
+            error={errors.password?.message}
+            disabled={isSubmitting}
+            {...register("password", {
+              deps: ["confirmPassword"],
+            })}
           />
 
-          <p id="password-hint" className="text-secondary-dark text-xs">
-            Minimal 8 karakter.
-          </p>
+          {!errors.password && (
+            <p id="password-hint" className="text-secondary-dark text-xs">
+              Minimal 8 karakter.
+            </p>
+          )}
         </div>
 
         <PasswordInput
           id="confirmPassword"
-          name="confirmPassword"
           label="Konfirmasi Kata Sandi"
           placeholder="Ulangi kata sandi"
           autoComplete="new-password"
-          minLength={8}
-          required
-          aria-invalid={error === "Konfirmasi kata sandi tidak sesuai."}
-          onChange={() => setError("")}
+          error={errors.confirmPassword?.message}
+          disabled={isSubmitting}
+          {...register("confirmPassword")}
         />
-
-        {error && (
-          <div
-            role="alert"
-            className="border-destructive/30 bg-destructive/10 rounded-xl border px-4 py-3"
-          >
-            <p className="text-destructive text-sm">{error}</p>
-          </div>
-        )}
-
-        {message && (
-          <p role="status" className="text-secondary-dark text-sm">
-            {message}
-          </p>
-        )}
 
         <Button
           type="submit"
-          className="group border-primary-dark bg-accent text-primary mt-2 h-12 w-full cursor-pointer gap-3 rounded-xl border text-base font-semibold transition-all duration-300 ease-out hover:-translate-y-1 hover:bg-[#EDCC94] hover:shadow-md active:translate-y-0 active:scale-95 active:shadow-none"
+          disabled={isSubmitting}
+          className="group border-primary-dark bg-accent text-primary mt-2 h-12 w-full cursor-pointer gap-3 rounded-xl border text-base font-semibold transition-all duration-300 ease-out hover:-translate-y-1 hover:bg-[#EDCC94] hover:shadow-md active:translate-y-0 active:scale-95 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60"
         >
-          Daftar Sekarang
-          <ArrowRight className="size-5 stroke-[1.8] transition-transform duration-300 group-hover:translate-x-1 group-active:translate-x-0" />
+          {isSubmitting ? (
+            <>
+              <LoaderCircle className="size-5 animate-spin" />
+              Memproses...
+            </>
+          ) : (
+            <>
+              Daftar Sekarang
+              <ArrowRight className="size-5 stroke-[1.8] transition-transform duration-300 group-hover:translate-x-1 group-active:translate-x-0" />
+            </>
+          )}
         </Button>
       </form>
 
