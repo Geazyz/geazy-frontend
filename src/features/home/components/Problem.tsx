@@ -5,7 +5,7 @@ import { challenges } from "@/features/home/data/data";
 const Problem = () => {
   return (
     <section
-      id="problem"
+      id="why-geazy"
       className="bg-background w-full px-4 py-16 sm:px-6 lg:px-8 lg:py-24"
     >
       <div className="mx-auto max-w-360">

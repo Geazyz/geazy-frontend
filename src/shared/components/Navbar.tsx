@@ -9,8 +9,8 @@ import { useNavbarScroll } from "@/shared/components/animations/navbar.scroll";
 
 const links = [
   { label: "Beranda", href: "#hero" },
-  { label: "Tentang", href: "#about" },
-  { label: "Fitur", href: "#features" },
+  { label: "Mengapa Geazy", href: "#why-geazy" },
+  { label: "Kenali Geazy", href: "#know-geazy" },
   { label: "Cara Kerja", href: "#how-it-works" },
 ];
 

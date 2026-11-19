@@ -5,7 +5,7 @@ import Image from "next/image";
 const MeetGeazy = () => {
   return (
     <section
-      id="about"
+      id="know-geazy"
       className="bg-background w-full px-4 py-16 sm:px-6 lg:px-8 lg:py-24"
     >
       <div className="mx-auto grid max-w-360 grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-16">
