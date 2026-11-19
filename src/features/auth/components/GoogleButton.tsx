@@ -1,10 +1,6 @@
 import { Button } from "@/shared/components/ui/button";
 import { Globe } from "lucide-react";
-
-interface GoogleButtonProps {
-  label: string;
-  onClick: () => void;
-}
+import { GoogleButtonProps } from "@/features/types/type";
 
 const GoogleButton = ({ label, onClick }: GoogleButtonProps) => {
   return (
