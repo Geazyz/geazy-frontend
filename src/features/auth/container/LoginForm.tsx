@@ -8,51 +8,71 @@ import PasswordInput from "@/features/auth/components/PasswordInput";
 import GoogleButton from "@/features/auth/components/GoogleButton";
 import AuthDivider from "@/features/auth/components/AuthDivider";
 import { useLoginForm } from "@/features/auth/hooks/useLoginForm";
+import { useAuthAnimation } from "@/features/auth/animations/auth.animation";
 
 const LoginForm = () => {
+  const containerRef = useAuthAnimation();
   const { register, errors, isSubmitting, handleLogin, handleGoogleLogin } =
     useLoginForm();
 
   return (
-    <div className="w-full">
+    <div ref={containerRef} className="w-full">
       <div className="mb-8">
-        <h1 className="text-primary text-3xl leading-tight font-bold tracking-tight sm:text-4xl lg:text-[42px]">
+        <h1
+          data-auth-animate
+          className="text-primary text-3xl leading-tight font-bold tracking-tight sm:text-4xl lg:text-[42px]"
+        >
           Selamat Datang
           <span className="block">Kembali!</span>
         </h1>
-        <p className="text-secondary-dark mt-4 text-sm leading-relaxed sm:text-base">
+
+        <p
+          data-auth-animate
+          className="text-secondary-dark mt-4 text-sm leading-relaxed sm:text-base"
+        >
           Yuk, lanjutkan perjalanan tumbuh sehat si kecil bersama Geazy.
         </p>
       </div>
 
-      <GoogleButton label="Masuk dengan Google" onClick={handleGoogleLogin} />
+      <div data-auth-animate>
+        <GoogleButton label="Masuk dengan Google" onClick={handleGoogleLogin} />
+      </div>
 
-      <AuthDivider label="atau masuk dengan email" />
+      <div data-auth-animate>
+        <AuthDivider label="atau masuk dengan email" />
+      </div>
 
       <form onSubmit={handleLogin} className="flex flex-col gap-5" noValidate>
-        <AuthInput
-          id="email"
-          label="Alamat Email"
-          icon={Mail}
-          type="email"
-          placeholder="Masukkan alamat email"
-          autoComplete="email"
-          error={errors.email?.message}
-          disabled={isSubmitting}
-          {...register("email")}
-        />
+        <div data-auth-animate>
+          <AuthInput
+            id="email"
+            label="Alamat Email"
+            icon={Mail}
+            type="email"
+            placeholder="Masukkan alamat email"
+            autoComplete="email"
+            error={errors.email?.message}
+            disabled={isSubmitting}
+            {...register("email")}
+          />
+        </div>
 
-        <PasswordInput
-          id="password"
-          label="Kata Sandi"
-          placeholder="Masukkan kata sandi"
-          autoComplete="current-password"
-          error={errors.password?.message}
-          disabled={isSubmitting}
-          {...register("password")}
-        />
+        <div data-auth-animate>
+          <PasswordInput
+            id="password"
+            label="Kata Sandi"
+            placeholder="Masukkan kata sandi"
+            autoComplete="current-password"
+            error={errors.password?.message}
+            disabled={isSubmitting}
+            {...register("password")}
+          />
+        </div>
 
-        <div className="flex items-center justify-between gap-3">
+        <div
+          data-auth-animate
+          className="flex items-center justify-between gap-3"
+        >
           <label className="text-secondary-dark flex cursor-pointer items-center gap-2 text-sm">
             <input
               type="checkbox"
@@ -62,7 +82,6 @@ const LoginForm = () => {
             />
             Ingat saya
           </label>
-
           <Link
             href="/forgot-password"
             className="text-primary text-sm font-semibold hover:underline"
@@ -71,26 +90,31 @@ const LoginForm = () => {
           </Link>
         </div>
 
-        <Button
-          type="submit"
-          disabled={isSubmitting}
-          className="group border-primary-dark bg-accent text-primary mt-2 h-12 w-full cursor-pointer gap-3 rounded-xl border text-base font-semibold transition-all duration-300 ease-out hover:-translate-y-1 hover:bg-[#EDCC94] hover:shadow-md active:translate-y-0 active:scale-95 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {isSubmitting ? (
-            <>
-              <LoaderCircle className="size-5 animate-spin" />
-              Memproses...
-            </>
-          ) : (
-            <>
-              Masuk
-              <ArrowRight className="size-5 stroke-[1.8] transition-transform duration-300 group-hover:translate-x-1 group-active:translate-x-0" />
-            </>
-          )}
-        </Button>
+        <div data-auth-animate className="mt-2">
+          <Button
+            type="submit"
+            disabled={isSubmitting}
+            className="group border-primary-dark bg-accent text-primary h-12 w-full cursor-pointer gap-3 rounded-xl border text-base font-semibold transition-all duration-300 ease-out hover:-translate-y-1 hover:bg-[#EDCC94] hover:shadow-md active:translate-y-0 active:scale-95 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {isSubmitting ? (
+              <>
+                <LoaderCircle className="size-5 animate-spin" />
+                Memproses...
+              </>
+            ) : (
+              <>
+                Masuk
+                <ArrowRight className="size-5 stroke-[1.8] transition-transform duration-300 group-hover:translate-x-1 group-active:translate-x-0" />
+              </>
+            )}
+          </Button>
+        </div>
       </form>
 
-      <p className="text-secondary-dark mt-8 text-center text-sm">
+      <p
+        data-auth-animate
+        className="text-secondary-dark mt-8 text-center text-sm"
+      >
         Belum punya akun?{" "}
         <Link
           href="/register"
