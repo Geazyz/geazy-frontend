@@ -1,5 +1,7 @@
+import LoginForm from "@/features/auth/container/LoginForm";
+
 const page = () => {
-  return <div></div>;
+  return <LoginForm />;
 };
 
 export default page;
