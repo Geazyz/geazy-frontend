@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Mail, LoaderCircle } from "lucide-react";
-import { useForm } from "react-hook-form";
+import { useForm, type SubmitErrorHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/shared/components/ui/button";
+import { toast } from "@/shared/components/ui/toast";
 import AuthInput from "@/features/auth/components/AuthInput";
 import PasswordInput from "@/features/auth/components/PasswordInput";
 import GoogleButton from "@/features/auth/components/GoogleButton";
@@ -14,8 +14,6 @@ import { loginSchema } from "@/features/auth/schemas/auth.schema";
 import type { LoginFormData } from "@/features/auth/types/type";
 
 const LoginForm = () => {
-  const [message, setMessage] = useState("");
-
   const {
     register,
     handleSubmit,
@@ -31,15 +29,44 @@ const LoginForm = () => {
   });
 
   const onSubmit = async (data: LoginFormData) => {
-    setMessage("");
+    try {
+      // TODO: Integrasikan dengan API login.
+      // await login(data);
 
-    // TODO: Integrasikan dengan API login menggunakan data.
-    setMessage("Autentikasi belum terhubung dengan server.");
+      toast.add({
+        title: "Login belum tersedia",
+        description: "Autentikasi belum terhubung dengan server.",
+        type: "info",
+      });
+    } catch {
+      toast.add({
+        title: "Gagal Masuk",
+        description: "Terjadi kesalahan. Silakan coba kembali.",
+        type: "error",
+      });
+    }
+  };
+
+  const onError: SubmitErrorHandler<LoginFormData> = (errors) => {
+    toast.add({
+      title: "Validasi Gagal",
+      description:
+        errors.email?.message ??
+        errors.password?.message ??
+        errors.remember?.message ??
+        "Periksa kembali data yang kamu masukkan.",
+      type: "error",
+    });
   };
 
   const handleGoogleLogin = () => {
     // TODO: Integrasikan Google OAuth.
-    setMessage("Google OAuth belum terhubung.");
+
+    toast.add({
+      title: "Google Login Belum Tersedia",
+      description: "Google OAuth belum terhubung.",
+      type: "info",
+    });
   };
 
   return (
@@ -60,7 +87,7 @@ const LoginForm = () => {
       <AuthDivider label="atau masuk dengan email" />
 
       <form
-        onSubmit={handleSubmit(onSubmit, () => setMessage(""))}
+        onSubmit={handleSubmit(onSubmit, onError)}
         className="flex flex-col gap-5"
         noValidate
       >
@@ -103,12 +130,6 @@ const LoginForm = () => {
             Lupa kata sandi?
           </Link>
         </div>
-
-        {message && (
-          <p role="status" className="text-secondary-dark text-sm">
-            {message}
-          </p>
-        )}
 
         <Button
           type="submit"
