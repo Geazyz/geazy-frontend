@@ -20,15 +20,14 @@ const LoginForm = () => {
       <div className="mb-8">
         <h1
           data-auth-animate
-          className="text-primary text-3xl leading-tight font-bold tracking-tight sm:text-4xl lg:text-[42px]"
+          className="text-primary text-2xl leading-tight font-bold tracking-tight sm:text-3xl"
         >
-          Selamat Datang
-          <span className="block">Kembali!</span>
+          Selamat Datang Kembali!
         </h1>
 
         <p
           data-auth-animate
-          className="text-secondary-dark mt-4 text-sm leading-relaxed sm:text-base"
+          className="text-secondary-dark mt-4 text-sm leading-relaxed"
         >
           Yuk, lanjutkan perjalanan tumbuh sehat si kecil bersama Geazy.
         </p>
