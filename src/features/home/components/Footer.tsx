@@ -12,7 +12,10 @@ const Footer = async () => {
     <footer className="bg-card border-primary-dark w-full rounded-t-[32px] border-t">
       <div className="mx-auto max-w-360 px-6 pt-10 pb-6 sm:px-10 lg:px-14 lg:pt-12">
         <div className="grid grid-cols-2 gap-x-8 gap-y-10 lg:grid-cols-[2fr_1.4fr_0.6fr]">
-          <div className="col-span-2 flex flex-col items-start lg:col-span-1">
+          <div
+            data-footer="column"
+            className="col-span-2 flex flex-col items-start lg:col-span-1"
+          >
             <Link href="/" className="flex items-center gap-3">
               <Image
                 src="/logo.webp"
@@ -40,7 +43,7 @@ const Footer = async () => {
             </div>
           </div>
 
-          <div className="flex flex-col items-start gap-4">
+          <div data-footer="column" className="flex flex-col items-start gap-4">
             <h3 className="text-primary text-lg font-bold">Navigasi</h3>
             <nav className="flex flex-col items-start gap-3">
               {navigationLinks.map((link) => (
@@ -55,7 +58,7 @@ const Footer = async () => {
             </nav>
           </div>
 
-          <div className="flex flex-col items-start gap-4">
+          <div data-footer="column" className="flex flex-col items-start gap-4">
             <h3 className="text-primary text-lg font-bold">Akun</h3>
             <nav className="flex flex-col items-start gap-3">
               {accountLinks.map((link) => (
@@ -71,7 +74,10 @@ const Footer = async () => {
           </div>
         </div>
 
-        <div className="border-secondary-dark/60 mt-10 flex flex-wrap items-center justify-between gap-4 border-t pt-5">
+        <div
+          data-footer="bottom"
+          className="border-secondary-dark/60 mt-10 flex flex-wrap items-center justify-between gap-4 border-t pt-5"
+        >
           <p className="text-secondary-dark text-sm">
             &copy; {new Date().getFullYear()} | Geazy
           </p>
