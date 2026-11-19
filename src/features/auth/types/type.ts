@@ -31,6 +31,18 @@ export interface AuthDividerProps {
   label: string;
 }
 
+export interface RecoveryHeaderProps {
+  title: string;
+  description: string;
+  icon: LucideIcon;
+}
+
+export interface RecoveryButtonProps {
+  label: string;
+  isSubmitting: boolean;
+  disabled?: boolean;
+}
+
 export type LoginFormData = z.infer<typeof loginSchema>;
 export type RegisterFormData = z.infer<typeof registerSchema>;
 export type ForgotPasswordFormData = z.infer<typeof forgotPasswordSchema>;
