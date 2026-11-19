@@ -1,0 +1,80 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import {
+  useForm,
+  type SubmitHandler,
+  type SubmitErrorHandler,
+} from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { toast } from "@/shared/components/ui/toast";
+import { resetPasswordSchema } from "@/features/auth/schemas/auth.schema";
+import { useResetPasswordMutation } from "@/shared/repository/auth/query";
+import { getRecoveryErrorMessage } from "@/features/auth/utils/recovery-error";
+import type { ResetPasswordFormData } from "@/features/auth/types/type";
+import type { ResetPasswordRequestDTO } from "@/shared/repository/auth/dto";
+
+export const useResetPasswordForm = () => {
+  const router = useRouter();
+  const mutation = useResetPasswordMutation();
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting },
+  } = useForm<ResetPasswordFormData>({
+    resolver: zodResolver(resetPasswordSchema),
+    mode: "onTouched",
+    defaultValues: {
+      password: "",
+      confirmPassword: "",
+    },
+  });
+
+  const onSubmit: SubmitHandler<ResetPasswordFormData> = async (data) => {
+    try {
+      const payload: ResetPasswordRequestDTO = {
+        password: data.password,
+      };
+
+      await mutation.mutateAsync(payload);
+
+      reset();
+
+      toast.add({
+        title: "Kata Sandi Berhasil Diperbarui",
+        description: "Silakan masuk menggunakan kata sandi baru.",
+        type: "success",
+      });
+
+      router.replace("/login");
+    } catch (error) {
+      toast.add({
+        title: "Gagal Mengatur Ulang Kata Sandi",
+        description: getRecoveryErrorMessage(error, "reset-password"),
+        type: "error",
+      });
+    } finally {
+      mutation.reset();
+    }
+  };
+
+  const onError: SubmitErrorHandler<ResetPasswordFormData> = (errors) => {
+    toast.add({
+      title: "Validasi Gagal",
+      description:
+        errors.password?.message ??
+        errors.confirmPassword?.message ??
+        "Periksa kembali kata sandi kamu.",
+      type: "error",
+    });
+  };
+
+  return {
+    register,
+    errors,
+    isSubmitting: isSubmitting || mutation.isPending,
+    handleResetPassword: handleSubmit(onSubmit, onError),
+  };
+};
