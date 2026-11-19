@@ -15,3 +15,7 @@ export interface AuthInputProps extends ComponentProps<typeof Input> {
 export interface PasswordInputProps extends ComponentProps<typeof Input> {
   label: string;
 }
+
+export interface AuthDividerProps {
+  label: string;
+}
