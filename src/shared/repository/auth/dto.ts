@@ -10,6 +10,18 @@ export interface RegisterRequestDTO {
   password: string;
 }
 
+export interface ForgotPasswordRequestDTO {
+  email: string;
+}
+
+export interface VerifyOtpRequestDTO {
+  otp: string;
+}
+
+export interface ResetPasswordRequestDTO {
+  password: string;
+}
+
 export interface AuthUserDTO {
   id: string;
   name: string;

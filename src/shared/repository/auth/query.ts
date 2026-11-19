@@ -6,21 +6,17 @@ import {
   registerAction,
   getMeAction,
   logoutAction,
+  forgotPasswordAction,
+  verifyOtpAction,
+  resendOtpAction,
+  resetPasswordAction,
 } from "@/shared/repository/auth/action";
-
-export const authKeys = {
-  all: ["auth"] as const,
-  me: ["auth", "me"] as const,
-  login: ["auth", "login"] as const,
-  register: ["auth", "register"] as const,
-  logout: ["auth", "logout"] as const,
-};
 
 export const useLoginMutation = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationKey: authKeys.login,
+    mutationKey: ["auth", "login"],
     mutationFn: loginAction,
     retry: false,
     gcTime: 0,
@@ -28,11 +24,11 @@ export const useLoginMutation = () => {
 
     onSuccess: async () => {
       await queryClient.cancelQueries({
-        queryKey: authKeys.me,
+        queryKey: ["auth", "me"],
       });
 
       await queryClient.invalidateQueries({
-        queryKey: authKeys.me,
+        queryKey: ["auth", "me"],
       });
     },
   });
@@ -40,7 +36,7 @@ export const useLoginMutation = () => {
 
 export const useRegisterMutation = () => {
   return useMutation({
-    mutationKey: authKeys.register,
+    mutationKey: ["auth", "register"],
     mutationFn: registerAction,
     retry: false,
     gcTime: 0,
@@ -50,7 +46,7 @@ export const useRegisterMutation = () => {
 
 export const useMeQuery = () => {
   return useQuery({
-    queryKey: authKeys.me,
+    queryKey: ["auth", "me"],
     queryFn: ({ signal }) => getMeAction(signal),
     staleTime: 30 * 1000,
     retry: false,
@@ -61,7 +57,7 @@ export const useLogoutMutation = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationKey: authKeys.logout,
+    mutationKey: ["auth", "logout"],
     mutationFn: logoutAction,
     retry: false,
 
@@ -69,8 +65,56 @@ export const useLogoutMutation = () => {
       await queryClient.cancelQueries();
 
       queryClient.clear();
+      queryClient.setQueryData(["auth", "me"], null);
+    },
+  });
+};
 
-      queryClient.setQueryData(authKeys.me, null);
+export const useForgotPasswordMutation = () => {
+  return useMutation({
+    mutationKey: ["auth", "forgot-password"],
+    mutationFn: forgotPasswordAction,
+    retry: false,
+    gcTime: 0,
+    networkMode: "always",
+  });
+};
+
+export const useVerifyOtpMutation = () => {
+  return useMutation({
+    mutationKey: ["auth", "verify-otp"],
+    mutationFn: verifyOtpAction,
+    retry: false,
+    gcTime: 0,
+    networkMode: "always",
+  });
+};
+
+export const useResendOtpMutation = () => {
+  return useMutation({
+    mutationKey: ["auth", "resend-otp"],
+    mutationFn: resendOtpAction,
+    retry: false,
+    gcTime: 0,
+    networkMode: "always",
+  });
+};
+
+export const useResetPasswordMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: ["auth", "reset-password"],
+    mutationFn: resetPasswordAction,
+    retry: false,
+    gcTime: 0,
+    networkMode: "always",
+
+    onSuccess: async () => {
+      await queryClient.cancelQueries();
+
+      queryClient.clear();
+      queryClient.setQueryData(["auth", "me"], null);
     },
   });
 };

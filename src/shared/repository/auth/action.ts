@@ -4,6 +4,9 @@ import type {
   LoginRequestDTO,
   RegisterRequestDTO,
   AuthMeResponseDTO,
+  ForgotPasswordRequestDTO,
+  VerifyOtpRequestDTO,
+  ResetPasswordRequestDTO,
 } from "@/shared/repository/auth/dto";
 
 export const loginAction = async (payload: LoginRequestDTO): Promise<void> => {
@@ -34,4 +37,26 @@ export const getMeAction = async (
 
 export const logoutAction = async (): Promise<void> => {
   await api.post("/auth/logout");
+};
+
+export const forgotPasswordAction = async (
+  payload: ForgotPasswordRequestDTO,
+): Promise<void> => {
+  await api.post("/auth/forgot-password", payload);
+};
+
+export const verifyOtpAction = async (
+  payload: VerifyOtpRequestDTO,
+): Promise<void> => {
+  await api.post("/auth/verify-otp", payload);
+};
+
+export const resendOtpAction = async (): Promise<void> => {
+  await api.post("/auth/resend-otp");
+};
+
+export const resetPasswordAction = async (
+  payload: ResetPasswordRequestDTO,
+): Promise<void> => {
+  await api.post("/auth/reset-password", payload);
 };
