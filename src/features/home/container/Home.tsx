@@ -5,19 +5,23 @@ import MeetGeazy from "@/features/home/components/MeetGeazy";
 import HowItWorks from "@/features/home/components/HowItWorks";
 import CTA from "@/features/home/components/CTA";
 import Footer from "@/features/home/components/Footer";
+import HomeAnimation from "@/features/home/animations/HomeAnimation";
 
 const Home = () => {
   return (
     <>
       <Navbar />
-      <main>
-        <Hero />
-        <Problem />
-        <MeetGeazy />
-        <HowItWorks />
-        <CTA />
-      </main>
-      <Footer />
+
+      <HomeAnimation>
+        <main>
+          <Hero />
+          <Problem />
+          <MeetGeazy />
+          <HowItWorks />
+          <CTA />
+        </main>
+        <Footer />
+      </HomeAnimation>
     </>
   );
 };
