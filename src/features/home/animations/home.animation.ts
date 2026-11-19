@@ -125,7 +125,7 @@ export const useHomeAnimation = () => {
           );
         };
 
-        const revealCards = (selector: string) => {
+        const revealCards = (selector: string, columns = isDesktop ? 3 : 1) => {
           const cards = select(selector);
 
           cards.forEach((card, index) => {
@@ -141,13 +141,13 @@ export const useHomeAnimation = () => {
                 y: 0,
                 scale: 1,
                 duration: 0.75,
-                delay: isDesktop ? (index % 3) * 0.12 : 0,
+                delay: (index % columns) * 0.12,
                 ease: "power3.out",
                 clearProps: "transform,opacity",
 
                 scrollTrigger: {
                   trigger: card,
-                  start: "top 85%",
+                  start: "top 90%",
                   once: true,
                 },
               },
@@ -197,6 +197,20 @@ export const useHomeAnimation = () => {
           stagger: 0.15,
           duration: 0.85,
         });
+
+        reveal('[data-how="heading"]', {
+          y: 30,
+          duration: 0.8,
+          stagger: 0.15,
+        });
+
+        const howColumns = isDesktop
+          ? 4
+          : window.matchMedia("(min-width: 640px)").matches
+            ? 2
+            : 1;
+
+        revealCards('[data-how="card"]', howColumns);
 
         reveal('[data-cta="content"]', {
           y: 30,
