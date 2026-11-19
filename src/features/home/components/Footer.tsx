@@ -9,7 +9,10 @@ const Footer = async () => {
   cacheLife("days");
 
   return (
-    <footer className="bg-card border-primary-dark w-full rounded-t-[32px] border-t">
+    <footer
+      data-footer="root"
+      className="bg-card border-primary-dark w-full rounded-t-[32px] border-t"
+    >
       <div className="mx-auto max-w-360 px-6 pt-10 pb-6 sm:px-10 lg:px-14 lg:pt-12">
         <div className="grid grid-cols-2 gap-x-8 gap-y-10 lg:grid-cols-[2fr_1.4fr_0.6fr]">
           <div

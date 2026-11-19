@@ -204,12 +204,49 @@ export const useHomeAnimation = () => {
           duration: 0.85,
         });
 
-        revealCards('[data-footer="column"]');
+        const footer = select('[data-footer="root"]')[0];
 
-        reveal('[data-footer="bottom"]', {
-          y: 15,
-          duration: 0.6,
-        });
+        if (footer) {
+          const footerTimeline = gsap.timeline({
+            defaults: {
+              ease: "power3.out",
+              clearProps: "transform,opacity",
+            },
+            scrollTrigger: {
+              trigger: footer,
+              start: "top bottom",
+              once: true,
+            },
+          });
+
+          footerTimeline
+            .fromTo(
+              select('[data-footer="column"]'),
+              {
+                opacity: 0,
+                y: 30,
+              },
+              {
+                opacity: 1,
+                y: 0,
+                duration: 0.8,
+                stagger: 0.15,
+              },
+            )
+            .fromTo(
+              select('[data-footer="bottom"]'),
+              {
+                opacity: 0,
+                y: 15,
+              },
+              {
+                opacity: 1,
+                y: 0,
+                duration: 0.6,
+              },
+              "-=0.3",
+            );
+        }
       });
 
       return () => mm.revert();
