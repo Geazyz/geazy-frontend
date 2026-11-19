@@ -33,14 +33,14 @@ const AuthLayout = ({ children }: { children: ReactNode }) => {
           <div className="w-full max-w-110">{children}</div>
         </div>
       </div>
-      <div className="relative hidden items-center justify-center overflow-hidden rounded-[32px] bg-[#E0ECD6] p-8 lg:flex">
+      <div className="relative hidden items-center justify-center overflow-hidden rounded-[32px] bg-[#E0ECD6] lg:flex">
         <Image
           src="/auth.webp"
           alt="Ilustrasi ibu dan anak Geazy"
           width={1429}
           height={1101}
           priority
-          className="h-auto w-full max-w-200 object-contain select-none"
+          className="h-auto w-full object-contain select-none"
           draggable={false}
         />
       </div>
