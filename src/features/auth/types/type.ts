@@ -11,3 +11,7 @@ export interface AuthInputProps extends ComponentProps<typeof Input> {
   label: string;
   icon: LucideIcon;
 }
+
+export interface PasswordInputProps extends ComponentProps<typeof Input> {
+  label: string;
+}
