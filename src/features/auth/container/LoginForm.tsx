@@ -1,31 +1,39 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Mail } from "lucide-react";
+import { ArrowRight, Mail, LoaderCircle } from "lucide-react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/shared/components/ui/button";
 import AuthInput from "@/features/auth/components/AuthInput";
 import PasswordInput from "@/features/auth/components/PasswordInput";
 import GoogleButton from "@/features/auth/components/GoogleButton";
 import AuthDivider from "@/features/auth/components/AuthDivider";
+import { loginSchema } from "@/features/auth/schemas/auth.schema";
+import type { LoginFormData } from "@/features/auth/types/type";
 
 const LoginForm = () => {
   const [message, setMessage] = useState("");
 
-  const handleLogin = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<LoginFormData>({
+    resolver: zodResolver(loginSchema),
+    mode: "onTouched",
+    defaultValues: {
+      email: "",
+      password: "",
+      remember: false,
+    },
+  });
 
-    const formData = new FormData(event.currentTarget);
+  const onSubmit = async (data: LoginFormData) => {
+    setMessage("");
 
-    const data = {
-      email: String(formData.get("email") ?? ""),
-      password: String(formData.get("password") ?? ""),
-      remember: formData.get("remember") === "on",
-    };
-
-    // TODO: Kirim data ke API login.
-    if (!data.email || !data.password) return;
-
+    // TODO: Integrasikan dengan API login menggunakan data.
     setMessage("Autentikasi belum terhubung dengan server.");
   };
 
@@ -51,33 +59,39 @@ const LoginForm = () => {
 
       <AuthDivider label="atau masuk dengan email" />
 
-      <form onSubmit={handleLogin} className="flex flex-col gap-5">
+      <form
+        onSubmit={handleSubmit(onSubmit, () => setMessage(""))}
+        className="flex flex-col gap-5"
+        noValidate
+      >
         <AuthInput
           id="email"
-          name="email"
           label="Alamat Email"
           icon={Mail}
           type="email"
           placeholder="Masukkan alamat email"
           autoComplete="email"
-          required
+          error={errors.email?.message}
+          disabled={isSubmitting}
+          {...register("email")}
         />
 
         <PasswordInput
           id="password"
-          name="password"
           label="Kata Sandi"
           placeholder="Masukkan kata sandi"
           autoComplete="current-password"
-          required
+          error={errors.password?.message}
+          disabled={isSubmitting}
+          {...register("password")}
         />
 
         <div className="flex items-center justify-between gap-3">
           <label className="text-secondary-dark flex cursor-pointer items-center gap-2 text-sm">
             <input
               type="checkbox"
-              name="remember"
               className="accent-primary size-4 cursor-pointer"
+              {...register("remember")}
             />
             Ingat saya
           </label>
@@ -98,10 +112,20 @@ const LoginForm = () => {
 
         <Button
           type="submit"
-          className="group border-primary-dark bg-accent text-primary mt-2 h-12 w-full cursor-pointer gap-3 rounded-xl border text-base font-semibold transition-all duration-300 ease-out hover:-translate-y-1 hover:bg-[#EDCC94] hover:shadow-md active:translate-y-0 active:scale-95 active:shadow-none"
+          disabled={isSubmitting}
+          className="group border-primary-dark bg-accent text-primary mt-2 h-12 w-full cursor-pointer gap-3 rounded-xl border text-base font-semibold transition-all duration-300 ease-out hover:-translate-y-1 hover:bg-[#EDCC94] hover:shadow-md active:translate-y-0 active:scale-95 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60"
         >
-          Masuk
-          <ArrowRight className="size-5 stroke-[1.8] transition-transform duration-300 group-hover:translate-x-1 group-active:translate-x-0" />
+          {isSubmitting ? (
+            <>
+              <LoaderCircle className="size-5 animate-spin" />
+              Memproses...
+            </>
+          ) : (
+            <>
+              Masuk
+              <ArrowRight className="size-5 stroke-[1.8] transition-transform duration-300 group-hover:translate-x-1 group-active:translate-x-0" />
+            </>
+          )}
         </Button>
       </form>
 

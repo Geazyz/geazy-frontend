@@ -1,6 +1,13 @@
 import { ComponentProps } from "react";
 import { Input } from "@/shared/components/ui/input";
 import { LucideIcon } from "lucide-react";
+import type { z } from "zod";
+import {
+  loginSchema,
+  registerSchema,
+  forgotPasswordSchema,
+  resetPasswordSchema,
+} from "../schemas/auth.schema";
 
 export interface GoogleButtonProps {
   label: string;
@@ -8,14 +15,22 @@ export interface GoogleButtonProps {
 }
 
 export interface AuthInputProps extends ComponentProps<typeof Input> {
+  id: string;
   label: string;
   icon: LucideIcon;
+  error?: string;
 }
 
 export interface PasswordInputProps extends ComponentProps<typeof Input> {
   label: string;
+  error?: string;
 }
 
 export interface AuthDividerProps {
   label: string;
 }
+
+export type LoginFormData = z.infer<typeof loginSchema>;
+export type RegisterFormData = z.infer<typeof registerSchema>;
+export type ForgotPasswordFormData = z.infer<typeof forgotPasswordSchema>;
+export type ResetPasswordFormData = z.infer<typeof resetPasswordSchema>;
