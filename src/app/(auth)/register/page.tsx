@@ -1,5 +1,7 @@
+import RegisterForm from "@/features/auth/container/RegisterForm";
+
 const page = () => {
-  return <div></div>;
+  return <RegisterForm />;
 };
 
 export default page;
