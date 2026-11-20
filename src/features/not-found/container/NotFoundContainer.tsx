@@ -24,7 +24,9 @@ const NotFoundContainer = () => {
             draggable={false}
           />
 
-          <span className="text-primary text-2xl font-extrabold">geazy.</span>
+          <span className="text-primary-dark text-2xl font-extrabold">
+            GEAZY
+          </span>
         </Link>
       </header>
 
