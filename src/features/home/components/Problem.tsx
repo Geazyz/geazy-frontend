@@ -45,6 +45,7 @@ const Problem = () => {
                   alt="person orange"
                   width={54}
                   height={70}
+                  className="h-15 w-10 lg:h-17.5 lg:w-13.5"
                 />
                 {Array.from({ length: 4 }).map((_, index) => (
                   <Image
@@ -53,6 +54,7 @@ const Problem = () => {
                     alt="person orange"
                     width={54}
                     height={70}
+                    className="h-15 w-10 lg:h-17.5 lg:w-13.5"
                   />
                 ))}
               </div>

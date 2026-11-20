@@ -54,7 +54,7 @@ const VerifyOtpForm = () => {
                 value={field.value}
                 onChange={field.onChange}
                 onBlur={field.onBlur}
-                maxLength={6}
+                maxLength={5}
                 pattern={REGEXP_ONLY_DIGITS}
                 inputMode="numeric"
                 autoComplete="one-time-code"
@@ -63,7 +63,7 @@ const VerifyOtpForm = () => {
                 containerClassName="w-full justify-center"
               >
                 <InputOTPGroup className="grid w-full grid-cols-6 gap-1.5 sm:gap-2">
-                  {Array.from({ length: 6 }).map((_, index) => (
+                  {Array.from({ length: 5 }).map((_, index) => (
                     <InputOTPSlot
                       key={index}
                       index={index}
