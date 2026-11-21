@@ -1,0 +1,46 @@
+"use client";
+
+import type { ReactNode, CSSProperties } from "react";
+import { SidebarInset, SidebarProvider } from "@/shared/components/ui/sidebar";
+import DashboardSidebar from "@/shared/components/DashboardSidebar";
+import DashboardTopbar from "@/shared/components/DashboardTopbar";
+import DashboardMobileNav from "@/shared/components/DashboardMobileNav";
+
+interface DashboardShellProps {
+  children: ReactNode;
+  defaultOpen: boolean;
+}
+
+const DashboardShell = ({ children, defaultOpen }: DashboardShellProps) => {
+  return (
+    <SidebarProvider
+      defaultOpen={defaultOpen}
+      style={
+        {
+          "--sidebar-width": "17rem",
+          "--sidebar-width-icon": "3.5rem",
+          "--sidebar": "#FFFFFF",
+          "--sidebar-foreground": "#285C46",
+          "--sidebar-accent": "#E0ECD6",
+          "--sidebar-accent-foreground": "#285C46",
+          "--sidebar-border": "#E2EADB",
+          "--sidebar-ring": "#5D8153",
+        } as CSSProperties
+      }
+    >
+      <DashboardSidebar />
+
+      <SidebarInset className="min-w-0 bg-[#F7F8F3]">
+        <DashboardTopbar />
+
+        <div className="mx-auto w-full max-w-360 flex-1 px-4 pt-5 pb-28 sm:px-6 sm:pt-7 md:pb-10 lg:px-8">
+          {children}
+        </div>
+
+        <DashboardMobileNav />
+      </SidebarInset>
+    </SidebarProvider>
+  );
+};
+
+export default DashboardShell;
