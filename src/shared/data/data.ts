@@ -1,4 +1,4 @@
-import type { DashboardChild } from "@/features/dashboard/types/type";
+import type { DashboardChild } from "@/shared/types/type";
 
 export const dashboardChildren: DashboardChild[] = [
   {

@@ -1,7 +1,7 @@
 "use client";
 
 import { create } from "zustand";
-import { dashboardChildren } from "@/features/dashboard/data/data";
+import { dashboardChildren } from "@/shared/data/data";
 
 interface DashboardStore {
   selectedChildId: string;

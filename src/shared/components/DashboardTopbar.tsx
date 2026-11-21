@@ -4,12 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Bell, ChevronRight } from "lucide-react";
 import { SidebarTrigger } from "@/shared/components/ui/sidebar";
-import {
-  accountNavigation,
-  mainNavigation,
-} from "@/features/dashboard/types/type";
-
-import ChildSwitcher from "@/features/dashboard/components/ChildSwitcher";
+import { accountNavigation, mainNavigation } from "@/shared/types/type";
+import ChildSwitcher from "@/shared/components/ChildSwitcher";
 
 export default function DashboardTopbar() {
   const pathname = usePathname();

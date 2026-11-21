@@ -1,7 +1,7 @@
 "use client";
 
 import { Baby, ChevronDown } from "lucide-react";
-import { useDashboardData } from "@/features/dashboard/store/dashboard.store";
+import { useDashboardData } from "@/shared/store/dashboard.store";
 
 interface ChildSwitcherProps {
   compact?: boolean;

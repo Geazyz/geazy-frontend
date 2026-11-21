@@ -2,10 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  isDashboardRouteActive,
-  mobileNavigation,
-} from "@/features/dashboard/types/type";
+import { isDashboardRouteActive, mobileNavigation } from "@/shared/types/type";
 
 export default function DashboardMobileNav() {
   const pathname = usePathname();
