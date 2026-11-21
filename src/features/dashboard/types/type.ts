@@ -1,3 +1,14 @@
+import {
+  Baby,
+  ChartNoAxesCombined,
+  CookingPot,
+  History,
+  LayoutDashboard,
+  LucideIcon,
+  NotebookPen,
+  Settings2,
+} from "lucide-react";
+
 export type ActivityKind = "meal" | "measurement" | "menu";
 
 export type MenuKind = "soup" | "egg" | "leaf";
@@ -44,4 +55,57 @@ export interface DashboardChild {
   nutrients: NutrientSummary[];
   menus: MenuSuggestion[];
   activities: DashboardActivity[];
+}
+
+export interface DashboardNavItem {
+  title: string;
+  href: string;
+  icon: LucideIcon;
+}
+
+export const mainNavigation: DashboardNavItem[] = [
+  {
+    title: "Dashboard",
+    href: "/dashboard",
+    icon: LayoutDashboard,
+  },
+  {
+    title: "G-Growth",
+    href: "/growth",
+    icon: ChartNoAxesCombined,
+  },
+  {
+    title: "G-NutriLog",
+    href: "/nutrilog",
+    icon: NotebookPen,
+  },
+  {
+    title: "G-Menu",
+    href: "/menu",
+    icon: CookingPot,
+  },
+  {
+    title: "Riwayat",
+    href: "/history",
+    icon: History,
+  },
+];
+
+export const accountNavigation: DashboardNavItem[] = [
+  {
+    title: "Profil Anak",
+    href: "/children",
+    icon: Baby,
+  },
+  {
+    title: "Pengaturan",
+    href: "/settings",
+    icon: Settings2,
+  },
+];
+
+export const mobileNavigation = mainNavigation.slice(0, 4);
+
+export function isDashboardRouteActive(pathname: string, href: string) {
+  return pathname === href || pathname.startsWith(`${href}/`);
 }
