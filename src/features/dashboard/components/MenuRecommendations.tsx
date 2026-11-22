@@ -1,44 +1,38 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Clock3, CookingPot, Egg, Leaf, Soup } from "lucide-react";
-import { useDashboardData } from "@/shared/store/dashboard.store";
-import type { MenuKind } from "@/shared/types/type";
+import { ArrowRight, CookingPot } from "lucide-react";
+import { useMenuData } from "@/features/menu/hooks/useMenuData";
+import MenuRecipeCard from "@/features/menu/components/MenuRecipeCard";
 
-const artwork = {
-  soup: {
-    icon: Soup,
-    bg: "bg-[#E2EED9]",
-  },
-  egg: {
-    icon: Egg,
-    bg: "bg-[#FFF0DA]",
-  },
-  leaf: {
-    icon: Leaf,
-    bg: "bg-[#E8EFE3]",
-  },
-} satisfies Record<MenuKind, { icon: typeof Soup; bg: string }>;
-
-export default function MenuRecommendations() {
-  const { selectedChild } = useDashboardData();
+const MenuRecommendations = () => {
+  const {
+    selectedChild,
+    selectedChildId,
+    pantryIds,
+    favoriteIds,
+    allRecommendations,
+    toggleFavorite,
+  } = useMenuData();
 
   if (!selectedChild) return null;
 
+  const recommendations = allRecommendations.slice(0, 3);
+
   return (
     <section className="rounded-[24px] border border-[#E8EDE4] bg-white p-5 shadow-[0_3px_12px_rgba(30,70,45,0.03)] sm:p-6">
-      <div className="mb-5 flex items-start justify-between gap-2">
+      <div className="mb-5 flex items-start justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
             <CookingPot className="size-5 text-[#5D8153]" />
 
-            <h3 className="text-primary text-base font-bold sm:text-lg">
-              Inspirasi menu MPASI
+            <h3 className="text-base font-bold text-[#285C46] sm:text-lg">
+              Inspirasi Menu MPASI
             </h3>
           </div>
 
           <p className="mt-1 text-xs text-[#7E9279]">
-            Contoh menu yang bisa dieksplorasi
+            Ide menu untuk {selectedChild.name}
           </p>
         </div>
 
@@ -46,50 +40,45 @@ export default function MenuRecommendations() {
           href="/menu"
           className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-[#4C7954] hover:underline"
         >
-          Semua menu
+          Semua Menu
           <ArrowRight className="size-4" />
         </Link>
       </div>
 
-      {selectedChild.menus.length ? (
+      {recommendations.length > 0 ? (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {selectedChild.menus.map((item) => {
-            const { icon: Icon, bg } = artwork[item.kind];
-
-            return (
-              <article
-                key={item.id}
-                className="overflow-hidden rounded-[18px] border border-[#E8EDE4] bg-white"
-              >
-                <div className={`flex h-24 items-center justify-center ${bg}`}>
-                  <Icon className="size-12 text-[#5D8153]" strokeWidth={1.4} />
-                </div>
-
-                <div className="p-3.5">
-                  <h4 className="text-primary text-sm font-bold">
-                    {item.title}
-                  </h4>
-
-                  <p className="mt-1 text-xs leading-5 text-[#82937C]">
-                    {item.ingredients}
-                  </p>
-
-                  <div className="mt-3 flex items-center gap-1 text-xs text-[#5D8153]">
-                    <Clock3 className="size-3.5" />±{item.minutes} menit
-                  </div>
-                </div>
-              </article>
-            );
-          })}
+          {recommendations.map((item) => (
+            <MenuRecipeCard
+              key={item.recipe.id}
+              item={item}
+              isFavorite={favoriteIds.includes(item.recipe.id)}
+              hasPantrySelection={pantryIds.length > 0}
+              onToggleFavorite={(recipeId) =>
+                toggleFavorite(selectedChildId, recipeId)
+              }
+            />
+          ))}
         </div>
       ) : (
-        <p className="text-sm text-[#789174]">Belum ada inspirasi menu.</p>
+        <div className="flex min-h-44 flex-col items-center justify-center rounded-2xl bg-[#F7F9F4] p-6 text-center">
+          <CookingPot className="mb-3 size-8 text-[#A8C5A1]" />
+
+          <p className="text-sm font-medium text-[#285C46]">
+            Belum ada rekomendasi menu.
+          </p>
+
+          <p className="mt-2 text-xs leading-6 text-[#829580]">
+            Periksa usia anak atau daftar bahan yang dihindari.
+          </p>
+        </div>
       )}
 
       <p className="mt-4 text-xs leading-5 text-[#899A85]">
-        Menu ilustratif; sesuaikan bahan, tekstur, alergi, dan kebutuhan anak
-        sebelum disajikan.
+        Resep dan nilai nutrisi bersifat ilustratif. Periksa bahan serta
+        kesesuaian tekstur sebelum diberikan kepada anak.
       </p>
     </section>
   );
-}
+};
+
+export default MenuRecommendations;
