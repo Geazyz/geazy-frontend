@@ -19,15 +19,6 @@ const Dashboard = () => {
   return (
     <div className="space-y-5 sm:space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-bold text-primary">
-            Ringkasan Hari Ini
-          </h2>
-          <p className="mt-0.5 text-xs text-[#839681]">
-            Pantau perkembangan dan nutrisi si kecil.
-          </p>
-        </div>
-
         <div className="w-full sm:w-52 md:hidden">
           <ChildSwitcher compact />
         </div>
@@ -37,7 +28,7 @@ const Dashboard = () => {
 
       <GrowthSummary />
 
-      <div className="grid min-w-0 grid-cols-1 items-start gap-5 lg:grid-cols-12">
+      <div className="grid min-w-0 grid-cols-1 items-stretch gap-5 lg:grid-cols-12">
         <div className="min-w-0 lg:col-span-7 xl:col-span-8">
           <GrowthChart />
         </div>

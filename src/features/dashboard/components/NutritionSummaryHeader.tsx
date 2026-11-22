@@ -11,9 +11,6 @@ const NutritionSummaryHeader = () => {
             Asupan Hari Ini
           </h3>
         </div>
-        <p className="mt-1 text-xs text-[#7E9279]">
-          Berdasarkan makanan yang tercatat
-        </p>
       </div>
 
       <Link

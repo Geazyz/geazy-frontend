@@ -26,14 +26,10 @@ const MenuRecommendations = () => {
           <div className="flex items-center gap-2">
             <CookingPot className="size-5 text-[#5D8153]" />
 
-            <h3 className="text-base font-bold text-[#285C46] sm:text-lg">
+            <h3 className="text-primary text-base font-bold sm:text-lg">
               Inspirasi Menu MPASI
             </h3>
           </div>
-
-          <p className="mt-1 text-xs text-[#7E9279]">
-            Ide menu untuk {selectedChild.name}
-          </p>
         </div>
 
         <Link
@@ -62,21 +58,14 @@ const MenuRecommendations = () => {
       ) : (
         <div className="flex min-h-44 flex-col items-center justify-center rounded-2xl bg-[#F7F9F4] p-6 text-center">
           <CookingPot className="mb-3 size-8 text-[#A8C5A1]" />
-
-          <p className="text-sm font-medium text-[#285C46]">
+          <p className="text-primary text-sm font-medium">
             Belum ada rekomendasi menu.
           </p>
-
           <p className="mt-2 text-xs leading-6 text-[#829580]">
             Periksa usia anak atau daftar bahan yang dihindari.
           </p>
         </div>
       )}
-
-      <p className="mt-4 text-xs leading-5 text-[#899A85]">
-        Resep dan nilai nutrisi bersifat ilustratif. Periksa bahan serta
-        kesesuaian tekstur sebelum diberikan kepada anak.
-      </p>
     </section>
   );
 };
