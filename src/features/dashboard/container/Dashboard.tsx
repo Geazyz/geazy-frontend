@@ -20,10 +20,9 @@ const Dashboard = () => {
     <div className="space-y-5 sm:space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-bold text-[#285C46]">
+          <h2 className="text-lg font-bold text-primary">
             Ringkasan Hari Ini
           </h2>
-
           <p className="mt-0.5 text-xs text-[#839681]">
             Pantau perkembangan dan nutrisi si kecil.
           </p>
@@ -42,7 +41,6 @@ const Dashboard = () => {
         <div className="min-w-0 lg:col-span-7 xl:col-span-8">
           <GrowthChart />
         </div>
-
         <div className="min-w-0 lg:col-span-5 xl:col-span-4">
           <NutritionSummary />
         </div>
