@@ -17,12 +17,9 @@ export default function WelcomeCard() {
   return (
     <section className="relative isolate overflow-hidden rounded-[28px] bg-[#E0ECD6] px-5 py-6 sm:px-8 sm:py-8 lg:px-10">
       <div
-        aria-hidden="true"
         className="pointer-events-none absolute -top-36 -right-20 size-80 rounded-full border-46 border-white/20"
       />
-
       <div
-        aria-hidden="true"
         className="pointer-events-none absolute right-20 -bottom-36 size-64 rounded-full bg-[#C7DDBB]/50 blur-2xl"
       />
 
@@ -32,16 +29,13 @@ export default function WelcomeCard() {
             <Sparkles className="size-3.5" />
             Pendamping tumbuh si kecil
           </div>
-
           <h2 className="text-primary text-2xl font-extrabold tracking-tight sm:text-3xl lg:text-4xl">
             Halo, Bunda! ♡
           </h2>
-
           <p className="mt-3 max-w-lg text-sm leading-7 text-[#587B58] sm:text-base">
             Pantau pertumbuhan dan nutrisi {selectedChild?.name ?? "si kecil"}{" "}
             dengan lebih mudah. Setiap catatan membantu melihat perkembangannya.
           </p>
-
           <div className="mt-6 flex flex-wrap gap-3">
             <Link
               href="/nutrilog"
@@ -51,7 +45,6 @@ export default function WelcomeCard() {
               Catat Makan
               <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
             </Link>
-
             <Link
               href="/growth"
               className="text-primary inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#ADC6A5] bg-white/85 px-4 text-sm font-semibold transition-colors hover:bg-white"
@@ -63,7 +56,6 @@ export default function WelcomeCard() {
         </div>
 
         <div
-          aria-hidden="true"
           className="relative hidden h-48 w-48 shrink-0 items-center justify-center lg:flex xl:h-52 xl:w-52"
         >
           <div className="absolute inset-3 rounded-full bg-white/40" />

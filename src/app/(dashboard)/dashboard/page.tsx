@@ -1,4 +1,4 @@
-import DashboardOverview from "@/features/dashboard/components/DashboardOverview";
+import Dashboard from "@/features/dashboard/container/Dashboard";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -7,7 +7,7 @@ export const metadata: Metadata = {
 };
 
 const page = () => {
-  return <DashboardOverview />;
+  return <Dashboard />;
 };
 
 export default page;

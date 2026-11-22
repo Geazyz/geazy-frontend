@@ -1,14 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Sparkles, type LucideIcon } from "lucide-react";
+import { ArrowLeft, ArrowRight, Sparkles } from "lucide-react";
 import { useDashboardData } from "@/shared/store/dashboard.store";
-
-interface FeaturePlaceholderProps {
-  title: string;
-  description: string;
-  icon: LucideIcon;
-}
+import { FeaturePlaceholderProps } from "@/features/dashboard/types/type";
 
 export default function FeaturePlaceholder({
   title,
@@ -31,7 +26,6 @@ export default function FeaturePlaceholder({
         <div className="mb-5 flex size-16 items-center justify-center rounded-2xl bg-[#E0ECD6]">
           <Icon className="text-primary size-8" strokeWidth={1.6} />
         </div>
-
         <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-[#FBF1DE] px-3 py-1.5 text-xs font-semibold text-[#9A7133]">
           <Sparkles className="size-3.5" />
           Modul berikutnya
