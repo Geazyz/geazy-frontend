@@ -2,11 +2,9 @@ import {
   Baby,
   ChartNoAxesCombined,
   CookingPot,
-  History,
   LayoutDashboard,
   LucideIcon,
   NotebookPen,
-  Settings2,
 } from "lucide-react";
 
 export type ActivityKind = "meal" | "measurement" | "menu";
@@ -84,11 +82,6 @@ export const mainNavigation: DashboardNavItem[] = [
     href: "/menu",
     icon: CookingPot,
   },
-  {
-    title: "Riwayat",
-    href: "/history",
-    icon: History,
-  },
 ];
 
 export const accountNavigation: DashboardNavItem[] = [
@@ -96,11 +89,6 @@ export const accountNavigation: DashboardNavItem[] = [
     title: "Profil Anak",
     href: "/children",
     icon: Baby,
-  },
-  {
-    title: "Pengaturan",
-    href: "/settings",
-    icon: Settings2,
   },
 ];
 
