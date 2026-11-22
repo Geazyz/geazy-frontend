@@ -9,7 +9,7 @@ import MenuRecommendations from "@/features/dashboard/components/MenuRecommendat
 import NutritionSummary from "@/features/dashboard/components/NutritionSummary";
 import WelcomeCard from "@/features/dashboard/components/WelcomeCard";
 
-const DashboardOverview = () => {
+const Dashboard = () => {
   const { selectedChild } = useDashboardData();
 
   if (!selectedChild) {
@@ -53,4 +53,4 @@ const DashboardOverview = () => {
   );
 };
 
-export default DashboardOverview;
+export default Dashboard;
