@@ -6,6 +6,7 @@ import {
   LucideIcon,
   NotebookPen,
 } from "lucide-react";
+import { ChildGender, FeedingType } from "@/features/profile/types/type";
 
 export type ActivityKind = "meal" | "measurement" | "menu";
 
@@ -53,6 +54,10 @@ export interface DashboardChild {
   nutrients: NutrientSummary[];
   menus: MenuSuggestion[];
   activities: DashboardActivity[];
+  birthDate?: string;
+  gender?: ChildGender;
+  feedingType?: FeedingType;
+  allergies?: string[];
 }
 
 export interface DashboardNavItem {
