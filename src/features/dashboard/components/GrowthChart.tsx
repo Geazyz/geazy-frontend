@@ -20,7 +20,6 @@ import {
 
 const GrowthChart = () => {
   const { selectedChild, measurements } = useGrowthData();
-
   const chartData = [...measurements].reverse();
 
   return (

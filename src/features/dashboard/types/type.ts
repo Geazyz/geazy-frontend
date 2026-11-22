@@ -1,5 +1,5 @@
 import { NutritionTotals } from "@/features/nutrilog/types/type";
-import { Beef, Droplets, Flame } from "lucide-react";
+import { Beef, Droplets, Flame, LucideIcon } from "lucide-react";
 
 export interface NutritionStatsProps {
   totals: NutritionTotals;
@@ -29,3 +29,17 @@ export const nutritionStats = [
     icon: Droplets,
   },
 ] as const;
+
+export interface FeaturePlaceholderProps {
+  title: string;
+  description: string;
+  icon: LucideIcon;
+}
+
+export interface GrowthSummaryCardProps {
+  label: string;
+  value: string;
+  count: number;
+  icon: LucideIcon;
+  color: string;
+}
