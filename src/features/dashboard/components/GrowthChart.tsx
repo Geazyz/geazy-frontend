@@ -23,7 +23,7 @@ const GrowthChart = () => {
   const chartData = [...measurements].reverse();
 
   return (
-    <section className="min-w-0 rounded-[24px] border border-[#E8EDE4] bg-white p-5 shadow-[0_3px_12px_rgba(30,70,45,0.03)] sm:p-6">
+    <section className="h-full min-w-0 rounded-[24px] border border-[#E8EDE4] bg-white p-5 shadow-[0_3px_12px_rgba(30,70,45,0.03)] sm:p-6">
       <div className="mb-5 flex items-start justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
@@ -121,10 +121,6 @@ const GrowthChart = () => {
           Belum ada riwayat pengukuran.
         </div>
       )}
-
-      <p className="mt-4 text-xs leading-5 text-[#899A85]">
-        Tren pengukuran, bukan penilaian status gizi WHO.
-      </p>
     </section>
   );
 };

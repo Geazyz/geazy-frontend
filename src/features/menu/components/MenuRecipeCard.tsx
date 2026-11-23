@@ -12,18 +12,10 @@ import {
   Leaf,
   Soup,
 } from "lucide-react";
-
-import type {
-  MenuArtwork,
-  MenuRecommendation,
-} from "@/features/menu/types/type";
+import type { MenuRecommendation } from "@/features/menu/types/type";
 
 import { formatNutritionNumber } from "@/features/nutrilog/utils/nutrilog.utils";
-
-interface RecipeArtworkProps {
-  artwork: MenuArtwork;
-  className?: string;
-}
+import { RecipeArtworkProps } from "@/features/dashboard/types/type";
 
 const artworkConfig = {
   soup: {
@@ -124,14 +116,14 @@ const MenuRecipeCard = ({
           />
         </button>
 
-        <span className="absolute bottom-4 left-4 rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-[#285C46]">
+        <span className="text-primary absolute bottom-4 left-4 rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold">
           {recipe.category === "snack" ? "Camilan" : "Menu Utama"}
         </span>
       </div>
 
       <div className="p-5">
         <div className="mb-3">
-          <h3 className="text-lg font-bold tracking-tight text-[#285C46]">
+          <h3 className="text-primary text-lg font-bold tracking-tight">
             {recipe.title}
           </h3>
 

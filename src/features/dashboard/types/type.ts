@@ -1,5 +1,6 @@
 import { NutritionTotals } from "@/features/nutrilog/types/type";
 import { Beef, Droplets, Flame, LucideIcon } from "lucide-react";
+import { MenuArtwork } from "@/features/menu/types/type";
 
 export interface NutritionStatsProps {
   totals: NutritionTotals;
@@ -42,4 +43,9 @@ export interface GrowthSummaryCardProps {
   count: number;
   icon: LucideIcon;
   color: string;
+}
+
+export interface RecipeArtworkProps {
+  artwork: MenuArtwork;
+  className?: string;
 }
