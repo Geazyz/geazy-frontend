@@ -12,18 +12,10 @@ import {
   Leaf,
   Soup,
 } from "lucide-react";
-
-import type {
-  MenuArtwork,
-  MenuRecommendation,
-} from "@/features/menu/types/type";
+import type { MenuRecommendation } from "@/features/menu/types/type";
 
 import { formatNutritionNumber } from "@/features/nutrilog/utils/nutrilog.utils";
-
-interface RecipeArtworkProps {
-  artwork: MenuArtwork;
-  className?: string;
-}
+import { RecipeArtworkProps } from "@/features/dashboard/types/type";
 
 const artworkConfig = {
   soup: {
