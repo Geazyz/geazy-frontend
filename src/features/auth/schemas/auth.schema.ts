@@ -4,11 +4,12 @@ const emailSchema = z
   .string()
   .trim()
   .min(1, "Alamat email wajib diisi")
+  .max(254, "Alamat email maksimal 254 karakter")
   .pipe(z.email("Format alamat email tidak valid"));
 
 const passwordSchema = z
   .string()
-  .min(8, "Kata sandi minimal 8 karakter")
+  .min(10, "Kata sandi minimal 10 karakter")
   .max(128, "Kata sandi maksimal 128 karakter");
 
 const confirmPasswordSchema = z
@@ -17,8 +18,7 @@ const confirmPasswordSchema = z
 
 export const loginSchema = z.object({
   email: emailSchema,
-  password: z.string().min(1, "Kata sandi wajib diisi"),
-  remember: z.boolean(),
+  password: z.string().min(1, "Kata sandi wajib diisi").max(128, "Kata sandi maksimal 128 karakter"),
 });
 
 export const verifyEmailSchema = z.object({
@@ -37,7 +37,7 @@ export const registerSchema = z
       .string()
       .trim()
       .min(2, "Nama lengkap minimal 2 karakter")
-      .max(100, "Nama lengkap maksimal 100 karakter"),
+      .max(80, "Nama lengkap maksimal 80 karakter"),
     email: emailSchema,
     password: passwordSchema,
     confirmPassword: confirmPasswordSchema,
@@ -84,14 +84,7 @@ export const forgotPasswordSchema = z.object({
   email: emailSchema,
 });
 
-export const verifyOtpSchema = z.object({
-  otp: z
-    .string()
-    .min(1, "Kode OTP wajib diisi")
-    .pipe(
-      z.string().regex(/^\d{6}$/, "Kode OTP harus terdiri dari 6 digit angka"),
-    ),
-});
+export const verifyOtpSchema = verifyEmailSchema.pick({ otp: true });
 
 export const resetPasswordSchema = z
   .object({

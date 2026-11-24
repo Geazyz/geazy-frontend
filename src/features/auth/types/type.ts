@@ -10,11 +10,6 @@ import {
   verifyOtpSchema,
 } from "../schemas/auth.schema";
 
-export interface GoogleButtonProps {
-  label: string;
-  onClick: () => void;
-}
-
 export interface AuthInputProps extends ComponentPropsWithRef<"input"> {
   id: string;
   label: string;
