@@ -14,6 +14,8 @@ import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
 import { toast } from "@/shared/components/ui/toast";
 import { useGrowthData } from "@/features/growth/hooks/useGrowthData";
+import type { GrowthMeasurement } from "@/features/growth/types/type";
+import { useSaveGrowthRecordMutation } from "@/shared/repository/growth/query";
 import {
   growthMeasurementSchema,
   type GrowthMeasurementFormData,
@@ -21,81 +23,88 @@ import {
 import { getLocalDateString } from "@/features/growth/utils/growth.utils";
 
 interface GrowthMeasurementFormProps {
+  measurement?: GrowthMeasurement;
   onSaved: () => void;
   onCancel: () => void;
 }
 
 const GrowthMeasurementForm = ({
+  measurement,
   onSaved,
   onCancel,
 }: GrowthMeasurementFormProps) => {
-  const { selectedChild, selectedChildId, measurements, addMeasurement } =
-    useGrowthData();
+  const { selectedChild, measurements } = useGrowthData();
+  const save = useSaveGrowthRecordMutation();
 
   const {
     register,
     handleSubmit,
-    reset,
     setError,
     formState: { errors, isSubmitting },
   } = useForm<GrowthMeasurementFormData>({
     resolver: zodResolver(growthMeasurementSchema),
     mode: "onTouched",
     defaultValues: {
-      measuredAt: "",
-      notes: "",
+      measuredAt: measurement?.measuredAt ?? "",
+      weightKg: measurement?.weightKg,
+      lengthCm: measurement?.lengthCm,
     },
   });
 
   const onSubmit: SubmitHandler<GrowthMeasurementFormData> = (data) => {
-    if (!selectedChildId) return;
+    if (!selectedChild || save.isPending) return;
 
     const exists = measurements.some(
-      (measurement) => measurement.measuredAt === data.measuredAt,
+      (record) =>
+        record.id !== measurement?.id && record.measuredAt === data.measuredAt,
     );
 
     if (exists) {
       setError("measuredAt", {
         type: "manual",
         message:
-          "Sudah ada pengukuran pada tanggal ini. Hapus catatan lama jika ingin menggantinya.",
+          "Sudah ada pengukuran pada tanggal ini. Edit pengukuran tersebut untuk memperbaruinya.",
       });
 
       return;
     }
 
-    addMeasurement({
-      childId: selectedChildId,
-      measuredAt: data.measuredAt,
-      weightKg: data.weightKg,
-      lengthCm: data.lengthCm,
-      notes: data.notes,
-    });
-
-    toast.add({
-      title: "Pengukuran Berhasil Dicatat",
-      description: `Data pertumbuhan ${selectedChild?.name ?? "si kecil"} berhasil ditambahkan.`,
-      type: "success",
-    });
-
-    reset();
-    onSaved();
+    save.mutate(
+      {
+        childId: selectedChild.id,
+        recordId: measurement?.id,
+        data: {
+          measured_at: data.measuredAt,
+          weight_kg: data.weightKg,
+          height_cm: data.lengthCm,
+        },
+      },
+      {
+        onSuccess: () => {
+          toast.add({ title: "Pengukuran berhasil disimpan", type: "success" });
+          onSaved();
+        },
+      },
+    );
   };
 
   return (
     <section className="rounded-[24px] border border-[#DCE8D4] bg-white p-5 shadow-[0_4px_24px_rgba(40,92,70,0.05)] sm:p-6">
       <div className="mb-6 flex items-start justify-between gap-4">
         <div>
-          <h2 className="text-primary text-lg font-bold">Tambah Pengukuran</h2>
+          <h2 className="text-primary text-lg font-bold">
+            {measurement ? "Edit Pengukuran" : "Tambah Pengukuran"}
+          </h2>
 
           <p className="mt-1 text-sm text-[#789174]">
-            Catat hasil pengukuran {selectedChild?.name}.
+            Catat hasil pengukuran {selectedChild?.nickname}.
           </p>
         </div>
 
         <button
           type="button"
           onClick={onCancel}
+          disabled={save.isPending}
           aria-label="Tutup form"
           className="hover:text-primary flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl text-[#789174] transition-colors hover:bg-[#F0F5EB]"
         >
@@ -143,8 +152,8 @@ const GrowthMeasurementForm = ({
               <Input
                 id="weightKg"
                 type="number"
-                min="0.1"
-                max="100"
+                min="0.5"
+                max="40"
                 step="0.01"
                 inputMode="decimal"
                 placeholder="Contoh: 9.2"
@@ -173,15 +182,15 @@ const GrowthMeasurementForm = ({
               className="text-primary flex items-center gap-2 text-sm font-semibold"
             >
               <Ruler className="size-4" />
-              Panjang Badan
+              Panjang atau Tinggi Badan
             </label>
 
             <div className="relative">
               <Input
                 id="lengthCm"
                 type="number"
-                min="20"
-                max="200"
+                min="25"
+                max="140"
                 step="0.1"
                 inputMode="decimal"
                 placeholder="Contoh: 75"
@@ -205,33 +214,18 @@ const GrowthMeasurementForm = ({
           </div>
         </div>
 
-        <div className="space-y-2">
-          <label htmlFor="notes" className="text-primary text-sm font-semibold">
-            Catatan Tambahan
-            <span className="ml-2 font-normal text-[#8B9B86]">Opsional</span>
-          </label>
-
-          <textarea
-            id="notes"
-            rows={3}
-            placeholder="Contoh: Pengukuran dilakukan di Posyandu."
-            aria-invalid={!!errors.notes}
-            className="w-full resize-none rounded-xl border border-[#DDE8D7] bg-white px-4 py-3 text-sm text-[#285C46] transition-colors outline-none placeholder:text-[#9BAA97] focus:border-[#5D8153]"
-            {...register("notes")}
-          />
-
-          {errors.notes && (
-            <p role="alert" className="text-destructive text-xs">
-              {errors.notes.message}
-            </p>
-          )}
-        </div>
+        {save.isError && (
+          <p role="alert" className="text-destructive text-sm">
+            Gagal menyimpan pengukuran. Silakan coba lagi.
+          </p>
+        )}
 
         <div className="flex flex-col-reverse gap-3 border-t border-[#E9EEE5] pt-5 sm:flex-row sm:justify-end">
           <Button
             type="button"
             variant="outline"
             onClick={onCancel}
+            disabled={save.isPending}
             className="text-primary h-11 cursor-pointer rounded-xl border-[#DDE8D7] px-5"
           >
             Batal
@@ -239,10 +233,10 @@ const GrowthMeasurementForm = ({
 
           <Button
             type="submit"
-            disabled={isSubmitting}
+            disabled={isSubmitting || save.isPending}
             className="border-primary bg-accent text-primary h-11 cursor-pointer gap-2 rounded-xl border px-5 font-semibold hover:bg-[#EDCC94]"
           >
-            {isSubmitting ? (
+            {save.isPending ? (
               <>
                 <LoaderCircle className="size-4 animate-spin" />
                 Menyimpan...
