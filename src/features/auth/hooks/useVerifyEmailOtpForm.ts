@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { loginPaths } from "@/features/auth/utils/login-paths";
+
+import { useEffect, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import {
   useForm,
@@ -14,10 +16,20 @@ import {
   verifyEmailOtpSchema,
   type VerifyEmailOtpFormData,
 } from "@/features/auth/schemas/auth.schema";
-import { useVerifyEmailMutation } from "@/shared/repository/auth/query";
+import { useResendVerificationMutation, useVerifyEmailMutation } from "@/shared/repository/auth/query";
 import type { VerifyEmailRequestDTO } from "@/shared/repository/auth/dto";
 
 const EMAIL_STORAGE_KEY = "geazy_pending_verification_email";
+
+const subscribeToEmail = () => () => {};
+const getServerEmail = () => undefined;
+function getSavedEmail() {
+  try {
+    return sessionStorage.getItem(EMAIL_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
 
 type VerifyEmailErrorResponse = {
   error?: {
@@ -51,7 +63,8 @@ const getVerifyEmailErrorMessage = (error: unknown): string => {
 export const useVerifyEmailOtpForm = () => {
   const router = useRouter();
   const mutation = useVerifyEmailMutation();
-  const [email, setEmail] = useState<string | null>(null);
+  const resend = useResendVerificationMutation();
+  const email = useSyncExternalStore(subscribeToEmail, getSavedEmail, getServerEmail);
 
   const {
     control,
@@ -68,23 +81,26 @@ export const useVerifyEmailOtpForm = () => {
   });
 
   useEffect(() => {
+    if (email === null) router.replace(loginPaths.verifyEmail);
+  }, [email, router]);
+
+  const handleResend = async () => {
+    if (!email) return;
     try {
-      const savedEmail = sessionStorage.getItem(EMAIL_STORAGE_KEY);
-
-      if (!savedEmail) {
-        router.replace("/verify-email");
-        return;
-      }
-
-      setEmail(savedEmail);
-    } catch {
-      router.replace("/verify-email");
+      await resend.mutateAsync(email);
+      toast.add({ title: "Kode verifikasi dikirim ulang", type: "success" });
+    } catch (error) {
+      toast.add({
+        title: "Gagal mengirim ulang kode",
+        description: getVerifyEmailErrorMessage(error),
+        type: "error",
+      });
     }
-  }, [router]);
+  };
 
   const onSubmit: SubmitHandler<VerifyEmailOtpFormData> = async (data) => {
     if (!email) {
-      router.replace("/verify-email");
+      router.replace(loginPaths.verifyEmail);
       return;
     }
 
@@ -110,11 +126,11 @@ export const useVerifyEmailOtpForm = () => {
 
       toast.add({
         title: "Verifikasi Berhasil",
-        description: "Email berhasil diverifikasi. Silakan masuk ke Geazy.",
+        description: "Selamat datang di Geazy.",
         type: "success",
       });
 
-      router.replace("/login");
+      router.replace("/dashboard");
     } catch (error) {
       const message = getVerifyEmailErrorMessage(error);
 
@@ -149,6 +165,8 @@ export const useVerifyEmailOtpForm = () => {
     control,
     errors,
     isSubmitting: isSubmitting || mutation.isPending,
+    isResending: resend.isPending,
+    handleResend,
     handleVerifyOtp: handleSubmit(onSubmit, onError),
   };
 };

@@ -1,5 +1,7 @@
 "use client";
 
+import { loginPaths } from "@/features/auth/utils/login-paths";
+
 import { useRouter } from "next/navigation";
 import {
   useForm,
@@ -17,6 +19,7 @@ import {
 import { getRecoveryErrorMessage } from "@/features/auth/utils/recovery-error";
 import type { VerifyOtpFormData } from "@/features/auth/types/type";
 import type { VerifyOtpRequestDTO } from "@/shared/repository/auth/dto";
+import { recoveryEmailKey, setRecoveryToken } from "@/features/auth/utils/recovery-session";
 
 export const useVerifyOtpForm = () => {
   const router = useRouter();
@@ -40,12 +43,19 @@ export const useVerifyOtpForm = () => {
   });
 
   const onSubmit: SubmitHandler<VerifyOtpFormData> = async (data) => {
+    const email = sessionStorage.getItem(recoveryEmailKey);
+    if (!email) {
+      router.replace(loginPaths.forgotPassword);
+      return;
+    }
     const payload: VerifyOtpRequestDTO = {
+      email,
       otp: data.otp,
     };
 
     try {
-      await verifyMutation.mutateAsync(payload);
+      setRecoveryToken(await verifyMutation.mutateAsync(payload));
+      verifyMutation.reset();
 
       reset({
         otp: "",
@@ -57,7 +67,7 @@ export const useVerifyOtpForm = () => {
         type: "success",
       });
 
-      router.replace("/reset-password");
+      router.replace(loginPaths.resetPassword);
     } catch (error) {
       const message = getRecoveryErrorMessage(error, "verify-otp");
 
@@ -95,7 +105,12 @@ export const useVerifyOtpForm = () => {
     }
 
     try {
-      await resendMutation.mutateAsync();
+      const email = sessionStorage.getItem(recoveryEmailKey);
+      if (!email) {
+        router.replace(loginPaths.forgotPassword);
+        return;
+      }
+      await resendMutation.mutateAsync({ email });
 
       reset({
         otp: "",

@@ -95,11 +95,11 @@ export const useVerifyEmailForm = () => {
 
       toast.add({
         title: "Verifikasi Berhasil",
-        description: "Email berhasil diverifikasi. Silakan masuk ke Geazy.",
+        description: "Selamat datang di Geazy.",
         type: "success",
       });
 
-      router.replace("/login");
+      router.replace("/dashboard");
     } catch (error) {
       toast.add({
         title: "Verifikasi Gagal",
