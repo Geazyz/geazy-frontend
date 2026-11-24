@@ -1,5 +1,7 @@
 "use client";
 
+import { loginPaths } from "@/features/auth/utils/login-paths";
+
 import { useRouter } from "next/navigation";
 import {
   useForm,
@@ -13,6 +15,7 @@ import { useResetPasswordMutation } from "@/shared/repository/auth/query";
 import { getRecoveryErrorMessage } from "@/features/auth/utils/recovery-error";
 import type { ResetPasswordFormData } from "@/features/auth/types/type";
 import type { ResetPasswordRequestDTO } from "@/shared/repository/auth/dto";
+import { getRecoveryToken, recoveryEmailKey, setRecoveryToken } from "@/features/auth/utils/recovery-session";
 
 export const useResetPasswordForm = () => {
   const router = useRouter();
@@ -35,12 +38,20 @@ export const useResetPasswordForm = () => {
   });
 
   const onSubmit: SubmitHandler<ResetPasswordFormData> = async (data) => {
+    const token = getRecoveryToken();
+    if (!token) {
+      router.replace(loginPaths.forgotPassword);
+      return;
+    }
     const payload: ResetPasswordRequestDTO = {
       password: data.password,
+      reset_token: token,
     };
 
     try {
       await mutation.mutateAsync(payload);
+      setRecoveryToken();
+      sessionStorage.removeItem(recoveryEmailKey);
 
       reset({
         password: "",

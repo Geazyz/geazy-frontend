@@ -1,5 +1,7 @@
 "use client";
 
+import { loginPaths } from "@/features/auth/utils/login-paths";
+
 import { useRouter } from "next/navigation";
 import {
   useForm,
@@ -13,6 +15,7 @@ import { useForgotPasswordMutation } from "@/shared/repository/auth/query";
 import { getRecoveryErrorMessage } from "@/features/auth/utils/recovery-error";
 import type { ForgotPasswordFormData } from "@/features/auth/types/type";
 import type { ForgotPasswordRequestDTO } from "@/shared/repository/auth/dto";
+import { recoveryEmailKey, setRecoveryToken } from "@/features/auth/utils/recovery-session";
 
 export const useForgotPasswordForm = () => {
   const router = useRouter();
@@ -39,6 +42,8 @@ export const useForgotPasswordForm = () => {
 
     try {
       await mutation.mutateAsync(payload);
+      sessionStorage.setItem(recoveryEmailKey, data.email);
+      setRecoveryToken();
 
       toast.add({
         title: "Permintaan Berhasil",
@@ -46,7 +51,7 @@ export const useForgotPasswordForm = () => {
         type: "success",
       });
 
-      router.push("/verify-otp");
+      router.push(loginPaths.verifyOtp);
     } catch (error) {
       toast.add({
         title: "Permintaan Gagal",

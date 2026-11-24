@@ -1,5 +1,7 @@
 "use client";
 
+import { loginPaths } from "@/features/auth/utils/login-paths";
+
 import { useRouter } from "next/navigation";
 import {
   useForm,
@@ -46,7 +48,10 @@ export const useRegisterForm = () => {
 
       try {
         sessionStorage.setItem("geazy_pending_verification_email", data.email);
-      } catch {}
+        router.replace(loginPaths.verifyEmailOtp);
+      } catch {
+        router.replace(loginPaths.verifyEmail);
+      }
 
       toast.add({
         title: "Registrasi Berhasil",
@@ -55,7 +60,6 @@ export const useRegisterForm = () => {
         type: "success",
       });
 
-      router.replace("/verify-email");
     } catch (error) {
       toast.add({
         title: "Registrasi Gagal",
@@ -78,19 +82,10 @@ export const useRegisterForm = () => {
     });
   };
 
-  const handleGoogleRegister = () => {
-    toast.add({
-      title: "Google Register Belum Tersedia",
-      description: "Google OAuth belum terhubung.",
-      type: "info",
-    });
-  };
-
   return {
     register,
     errors,
     isSubmitting: isSubmitting || registerMutation.isPending,
     handleRegister: handleSubmit(onSubmit, onError),
-    handleGoogleRegister,
   };
 };
