@@ -11,7 +11,7 @@ import {
   verifyOtpAction,
   resendOtpAction,
   resetPasswordAction,
-} from "./action";
+} from "@/shared/repository/auth/action";
 
 export const authKeys = {
   all: ["auth"] as const,
@@ -22,7 +22,7 @@ export const useMeQuery = () => {
   return useQuery({
     queryKey: authKeys.me,
     queryFn: ({ signal }) => getMeAction(signal),
-    staleTime: 30_000,
+    staleTime: 30 * 1000,
     retry: false,
     refetchOnWindowFocus: true,
   });
@@ -66,9 +66,7 @@ export const useLogoutMutation = () => {
 
     onSuccess: async () => {
       await queryClient.cancelQueries();
-
       queryClient.clear();
-
       queryClient.setQueryData(authKeys.me, null);
     },
   });
@@ -108,9 +106,7 @@ export const useResetPasswordMutation = () => {
 
     onSuccess: async () => {
       await queryClient.cancelQueries();
-
       queryClient.clear();
-
       queryClient.setQueryData(authKeys.me, null);
     },
   });
