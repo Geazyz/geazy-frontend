@@ -1,10 +1,3 @@
-export interface DashboardGrowthDTO {
-  id: string;
-  measured_at: string;
-  weight_kg: number;
-  height_cm: number;
-}
-
 interface DashboardNutrientsDTO {
   energy_kcal: number;
   protein_g: number;

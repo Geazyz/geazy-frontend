@@ -22,6 +22,7 @@ function useRefreshChildProfiles() {
     await Promise.all([
       client.invalidateQueries({ queryKey: childProfilesKey }),
       client.invalidateQueries({ queryKey: ["dashboard"] }),
+      client.invalidateQueries({ queryKey: ["growth"] }),
     ]);
   };
 }

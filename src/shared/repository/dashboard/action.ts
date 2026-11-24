@@ -1,11 +1,7 @@
 import api from "@/shared/lib/axios";
 import { withAuthSession } from "@/shared/lib/auth-session";
 import type { ApiResponseDTO } from "@/shared/repository/auth/dto";
-import type {
-  DashboardGrowthDTO,
-  DashboardNutritionDTO,
-  DashboardRecommendationsDTO,
-} from "./dto";
+import type { DashboardNutritionDTO, DashboardRecommendationsDTO } from "./dto";
 
 async function requestDashboard<T>(
   path: string,
@@ -33,15 +29,6 @@ async function requestDashboard<T>(
 
   return result.data.data;
 }
-
-export const getDashboardGrowth = async (
-  childId: string,
-  signal: AbortSignal,
-) =>
-  (await requestDashboard<DashboardGrowthDTO[]>(
-    `/children/${encodeURIComponent(childId)}/growth`,
-    signal,
-  )) ?? [];
 
 export const getDashboardNutrition = (
   childId: string,
