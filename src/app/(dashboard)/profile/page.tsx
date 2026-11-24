@@ -1,3 +1,4 @@
+import { RequireActiveSession } from "@/features/auth/components/RequireSession";
 import type { Metadata } from "next";
 import Profile from "@/features/profile/container/Profile";
 
@@ -7,7 +8,11 @@ export const metadata: Metadata = {
 };
 
 const Page = () => {
-  return <Profile />;
+  return (
+    <RequireActiveSession>
+      <Profile />
+    </RequireActiveSession>
+  );
 };
 
 export default Page;
