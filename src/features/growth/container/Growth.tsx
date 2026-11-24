@@ -17,11 +17,20 @@ import GrowthTrendChart from "@/features/growth/components/GrowthTrendChart";
 import GrowthMeasurementForm from "@/features/growth/components/GrowthMeasurementForm";
 import GrowthHistory from "@/features/growth/components/GrowthHistory";
 import { useGrowthData } from "@/features/growth/hooks/useGrowthData";
+import type { GrowthMeasurement } from "@/features/growth/types/type";
+import type { ChildProfileDTO } from "@/shared/repository/profile/dto";
 
 const Growth = () => {
-  const [isFormOpen, setIsFormOpen] = useState(false);
-
-  const { selectedChild } = useGrowthData();
+  const { selectedChild, profiles } = useGrowthData();
+  if (profiles?.isPending) return <p role="status">Memuat profil anak…</p>;
+  if (profiles?.isError && !profiles.data) {
+    return (
+      <div className="space-y-2">
+        <p role="alert">Gagal memuat profil anak.</p>
+        <Button onClick={() => void profiles.refetch()}>Coba lagi</Button>
+      </div>
+    );
+  }
 
   if (!selectedChild) {
     return (
@@ -50,6 +59,13 @@ const Growth = () => {
     );
   }
 
+  return <ChildGrowth key={selectedChild.id} child={selectedChild} />;
+};
+
+function ChildGrowth({ child }: { child: ChildProfileDTO }) {
+  const [form, setForm] = useState<GrowthMeasurement | "new" | null>(null);
+  const { records } = useGrowthData();
+
   return (
     <div className="space-y-6 pb-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
@@ -65,7 +81,7 @@ const Growth = () => {
 
           <p className="mt-2 text-sm leading-6 text-[#789174]">
             Lihat dan catat perkembangan berat serta panjang badan{" "}
-            {selectedChild.name}.
+            {child.nickname}.
           </p>
         </div>
 
@@ -76,10 +92,10 @@ const Growth = () => {
 
           <Button
             type="button"
-            onClick={() => setIsFormOpen((open) => !open)}
+            onClick={() => setForm(form ? null : "new")}
             className="h-11 cursor-pointer gap-2 rounded-xl border border-[#285C46] bg-[#F5D8A6] px-4 font-semibold text-[#285C46] hover:bg-[#EDCC94]"
           >
-            {isFormOpen ? (
+            {form ? (
               <>
                 <X className="size-4" />
                 Tutup Form
@@ -94,19 +110,30 @@ const Growth = () => {
         </div>
       </div>
 
-      <GrowthSummary />
+      {records.isPending && <p role="status">Memuat riwayat pengukuran…</p>}
+      {records.isError && (
+        <div className="space-y-2">
+          <p role="alert">Gagal memuat riwayat pengukuran.</p>
+          <Button onClick={() => void records.refetch()}>Coba lagi</Button>
+        </div>
+      )}
 
-      {isFormOpen && (
+      {form && (
         <GrowthMeasurementForm
-          key={selectedChild.id}
-          onSaved={() => setIsFormOpen(false)}
-          onCancel={() => setIsFormOpen(false)}
+          key={form === "new" ? form : form.id}
+          measurement={form === "new" ? undefined : form}
+          onSaved={() => setForm(null)}
+          onCancel={() => setForm(null)}
         />
       )}
 
-      <GrowthTrendChart />
-
-      <GrowthHistory />
+      {records.data && (
+        <>
+          <GrowthSummary />
+          <GrowthTrendChart />
+          <GrowthHistory onEdit={setForm} editing={form !== null} />
+        </>
+      )}
 
       <div className="flex items-start gap-3 rounded-[20px] border border-[#E3EAD9] bg-[#F0F5EB] p-4 sm:p-5">
         <Info className="mt-0.5 size-5 shrink-0 text-[#5D8153]" />
@@ -142,6 +169,6 @@ const Growth = () => {
       </div>
     </div>
   );
-};
+}
 
 export default Growth;
