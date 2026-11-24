@@ -1,19 +1,7 @@
 "use client";
 
 import { skipToken, useQuery } from "@tanstack/react-query";
-import {
-  getDashboardGrowth,
-  getDashboardNutrition,
-  getDashboardRecommendations,
-} from "./action";
-
-export const useDashboardGrowthQuery = (childId: string) =>
-  useQuery({
-    queryKey: ["dashboard", "growth", childId],
-    queryFn: childId
-      ? ({ signal }) => getDashboardGrowth(childId, signal)
-      : skipToken,
-  });
+import { getDashboardNutrition, getDashboardRecommendations } from "./action";
 
 export const useDashboardNutritionQuery = (childId: string, date: string) =>
   useQuery({

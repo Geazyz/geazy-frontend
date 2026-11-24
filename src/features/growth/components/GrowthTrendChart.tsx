@@ -56,7 +56,7 @@ const GrowthTrendChart = () => {
           </div>
 
           <p className="mt-1 text-xs text-[#829580]">
-            Riwayat perkembangan {selectedChild?.name}
+            Riwayat perkembangan {selectedChild?.nickname}
           </p>
         </div>
 
@@ -93,7 +93,7 @@ const GrowthTrendChart = () => {
           <div
             className="h-70 w-full min-w-0 sm:h-80"
             role="img"
-            aria-label={`Grafik ${config.label.toLowerCase()} ${selectedChild?.name}`}
+            aria-label={`Grafik ${config.label.toLowerCase()} ${selectedChild?.nickname}`}
           >
             <ResponsiveContainer width="100%" height="100%">
               <LineChart
