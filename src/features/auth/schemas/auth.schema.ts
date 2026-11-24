@@ -59,3 +59,9 @@ export const resetPasswordSchema = z
     message: "Konfirmasi kata sandi tidak sesuai",
     path: ["confirmPassword"],
   });
+
+export type LoginFormData = z.infer<typeof loginSchema>;
+export type RegisterFormData = z.infer<typeof registerSchema>;
+export type ForgotPasswordFormData = z.infer<typeof forgotPasswordSchema>;
+export type VerifyOtpFormData = z.infer<typeof verifyOtpSchema>;
+export type ResetPasswordFormData = z.infer<typeof resetPasswordSchema>;
