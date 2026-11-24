@@ -21,6 +21,14 @@ export interface AuthInputProps extends ComponentPropsWithRef<"input"> {
   icon: LucideIcon;
 }
 
+export interface PasswordInputProps extends Omit<
+  ComponentPropsWithRef<"input">,
+  "type"
+> {
+  id: string;
+  label: string;
+}
+
 export interface PasswordInputProps extends ComponentProps<typeof Input> {
   label: string;
   error?: string;
