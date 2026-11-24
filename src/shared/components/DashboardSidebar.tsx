@@ -2,8 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { ChevronRight, HeartHandshake } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { ChevronRight, LogOut } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -26,6 +26,7 @@ import {
   type DashboardNavItem,
 } from "@/shared/types/type";
 import ChildSwitcher from "@/shared/components/ChildSwitcher";
+import { useLogoutMutation } from "@/shared/repository/auth/query";
 
 function NavigationGroup({
   title,
@@ -85,6 +86,10 @@ function NavigationGroup({
 }
 
 export default function DashboardSidebar() {
+  const router = useRouter();
+  const { isMobile, setOpenMobile } = useSidebar();
+  const logout = useLogoutMutation();
+
   return (
     <Sidebar
       collapsible="icon"
@@ -124,17 +129,33 @@ export default function DashboardSidebar() {
       </SidebarContent>
 
       <SidebarFooter className="p-3">
-        <div className="flex items-center gap-2 rounded-xl bg-[#F6F8F2] p-3 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-2">
-          <HeartHandshake className="size-5 shrink-0 text-[#5D8153]" />
-
-          <div className="min-w-0 group-data-[collapsible=icon]:hidden">
-            <p className="text-primary text-xs font-semibold">Tumbuh bersama</p>
-
-            <p className="text-[11px] leading-snug text-[#728770]">
-              Setiap langkah kecil berarti.
-            </p>
-          </div>
-        </div>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              type="button"
+              size="lg"
+              tooltip="Keluar"
+              disabled={logout.isPending}
+              onClick={() =>
+                logout.mutate(undefined, {
+                  onSuccess: () => {
+                    if (isMobile) setOpenMobile(false);
+                    router.replace("/login");
+                  },
+                })
+              }
+              className="text-primary h-11 cursor-pointer rounded-xl bg-red-200 px-3 font-semibold transition-colors duration-200 group-data-[collapsible=icon]:mx-auto hover:bg-red-300"
+            >
+              <LogOut className="size-5! shrink-0" />
+              <span>{logout.isPending ? "Sedang keluar…" : "Keluar"}</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+        {logout.isError && (
+          <p role="alert" className="text-destructive text-xs">
+            Gagal keluar. Silakan coba lagi.
+          </p>
+        )}
       </SidebarFooter>
 
       <SidebarRail />
