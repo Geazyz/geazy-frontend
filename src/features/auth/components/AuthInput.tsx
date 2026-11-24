@@ -1,7 +1,15 @@
 import { Input } from "@/shared/components/ui/input";
-import { AuthInputProps } from "@/features/auth/types/type";
 
-const AuthInput = ({ label, icon: Icon, id, ...props }: AuthInputProps) => {
+import type { AuthInputProps } from "@/features/auth/types/type";
+
+const AuthInput = ({
+  label,
+  icon: Icon,
+  id,
+  className,
+  disabled,
+  ...props
+}: AuthInputProps) => {
   return (
     <div className="flex flex-col gap-2">
       <label htmlFor={id} className="text-primary text-sm font-semibold">
@@ -14,7 +22,18 @@ const AuthInput = ({ label, icon: Icon, id, ...props }: AuthInputProps) => {
         <Input
           {...props}
           id={id}
-          className="border-primary-dark/40 text-primary focus-visible:border-primary focus-visible:ring-primary/20 h-12 rounded-xl bg-white pl-12 text-sm shadow-none"
+          disabled={disabled}
+          className={[
+            "border-primary-dark/40",
+            "text-primary",
+            "focus-visible:border-primary",
+            "focus-visible:ring-primary/20",
+            "h-12 rounded-xl bg-white",
+            "pl-12 text-sm shadow-none",
+            className,
+          ]
+            .filter(Boolean)
+            .join(" ")}
         />
       </div>
     </div>

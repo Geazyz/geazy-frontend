@@ -1,5 +1,7 @@
 "use client";
 
+import { loginPaths } from "@/features/auth/utils/login-paths";
+
 import { useRouter } from "next/navigation";
 import {
   useForm,
@@ -27,7 +29,7 @@ export const useRegisterForm = () => {
     mode: "onTouched",
 
     defaultValues: {
-      name: "",
+      display_name: "",
       email: "",
       password: "",
       confirmPassword: "",
@@ -35,30 +37,35 @@ export const useRegisterForm = () => {
   });
 
   const onSubmit: SubmitHandler<RegisterFormData> = async (data) => {
-    try {
-      const payload: RegisterRequestDTO = {
-        name: data.name,
-        email: data.email,
-        password: data.password,
-      };
+    const payload: RegisterRequestDTO = {
+      display_name: data.display_name,
+      email: data.email,
+      password: data.password,
+    };
 
+    try {
       await registerMutation.mutateAsync(payload);
+
+      try {
+        sessionStorage.setItem("geazy_pending_verification_email", data.email);
+        router.replace(loginPaths.verifyEmailOtp);
+      } catch {
+        router.replace(loginPaths.verifyEmail);
+      }
 
       toast.add({
         title: "Registrasi Berhasil",
-        description: "Akun berhasil dibuat. Silakan masuk.",
+        description:
+          "Akun berhasil dibuat. Silakan verifikasi email terlebih dahulu.",
         type: "success",
       });
 
-      router.replace("/login");
     } catch (error) {
       toast.add({
         title: "Registrasi Gagal",
         description: getAuthErrorMessage(error, "register"),
         type: "error",
       });
-    } finally {
-      registerMutation.reset();
     }
   };
 
@@ -66,23 +73,12 @@ export const useRegisterForm = () => {
     toast.add({
       title: "Validasi Gagal",
       description:
-        errors.name?.message ??
+        errors.display_name?.message ??
         errors.email?.message ??
         errors.password?.message ??
         errors.confirmPassword?.message ??
         "Periksa kembali data yang kamu masukkan.",
-
       type: "error",
-    });
-  };
-
-  const handleGoogleRegister = () => {
-    // TODO: Integrasikan Google OAuth dengan backend.
-
-    toast.add({
-      title: "Google Register Belum Tersedia",
-      description: "Google OAuth belum terhubung.",
-      type: "info",
     });
   };
 
@@ -91,6 +87,5 @@ export const useRegisterForm = () => {
     errors,
     isSubmitting: isSubmitting || registerMutation.isPending,
     handleRegister: handleSubmit(onSubmit, onError),
-    handleGoogleRegister,
   };
 };

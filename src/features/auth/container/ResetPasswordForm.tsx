@@ -1,5 +1,7 @@
 "use client";
 
+import { loginPaths } from "@/features/auth/utils/login-paths";
+
 import Link from "next/link";
 import { ArrowLeft, LockKeyhole } from "lucide-react";
 import PasswordInput from "@/features/auth/components/PasswordInput";
@@ -40,7 +42,7 @@ const ResetPasswordForm = () => {
           />
 
           {!errors.password && (
-            <p className="text-secondary-dark text-xs">Minimal 8 karakter.</p>
+            <p className="text-secondary-dark text-xs">Minimal 10 karakter.</p>
           )}
         </div>
 
@@ -61,7 +63,7 @@ const ResetPasswordForm = () => {
 
       <div data-auth-animate className="mt-7 flex justify-center">
         <Link
-          href="/forgot-password"
+          href={loginPaths.forgotPassword}
           className="group text-secondary-dark hover:text-primary flex items-center gap-2 text-sm font-semibold transition-colors duration-300"
         >
           <ArrowLeft className="size-4 stroke-[1.8] transition-transform duration-300 group-hover:-translate-x-1" />

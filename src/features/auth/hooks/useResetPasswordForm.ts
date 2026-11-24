@@ -1,5 +1,7 @@
 "use client";
 
+import { loginPaths } from "@/features/auth/utils/login-paths";
+
 import { useRouter } from "next/navigation";
 import {
   useForm,
@@ -13,6 +15,7 @@ import { useResetPasswordMutation } from "@/shared/repository/auth/query";
 import { getRecoveryErrorMessage } from "@/features/auth/utils/recovery-error";
 import type { ResetPasswordFormData } from "@/features/auth/types/type";
 import type { ResetPasswordRequestDTO } from "@/shared/repository/auth/dto";
+import { getRecoveryToken, recoveryEmailKey, setRecoveryToken } from "@/features/auth/utils/recovery-session";
 
 export const useResetPasswordForm = () => {
   const router = useRouter();
@@ -25,7 +28,9 @@ export const useResetPasswordForm = () => {
     formState: { errors, isSubmitting },
   } = useForm<ResetPasswordFormData>({
     resolver: zodResolver(resetPasswordSchema),
+
     mode: "onTouched",
+
     defaultValues: {
       password: "",
       confirmPassword: "",
@@ -33,14 +38,25 @@ export const useResetPasswordForm = () => {
   });
 
   const onSubmit: SubmitHandler<ResetPasswordFormData> = async (data) => {
+    const token = getRecoveryToken();
+    if (!token) {
+      router.replace(loginPaths.forgotPassword);
+      return;
+    }
+    const payload: ResetPasswordRequestDTO = {
+      password: data.password,
+      reset_token: token,
+    };
+
     try {
-      const payload: ResetPasswordRequestDTO = {
-        password: data.password,
-      };
-
       await mutation.mutateAsync(payload);
+      setRecoveryToken();
+      sessionStorage.removeItem(recoveryEmailKey);
 
-      reset();
+      reset({
+        password: "",
+        confirmPassword: "",
+      });
 
       toast.add({
         title: "Kata Sandi Berhasil Diperbarui",
@@ -49,14 +65,13 @@ export const useResetPasswordForm = () => {
       });
 
       router.replace("/login");
+      router.refresh();
     } catch (error) {
       toast.add({
         title: "Gagal Mengatur Ulang Kata Sandi",
         description: getRecoveryErrorMessage(error, "reset-password"),
         type: "error",
       });
-    } finally {
-      mutation.reset();
     }
   };
 
@@ -74,6 +89,7 @@ export const useResetPasswordForm = () => {
   return {
     register,
     errors,
+
     isSubmitting: isSubmitting || mutation.isPending,
     handleResetPassword: handleSubmit(onSubmit, onError),
   };

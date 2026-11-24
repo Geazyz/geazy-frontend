@@ -1,5 +1,7 @@
 "use client";
 
+import { loginPaths } from "@/features/auth/utils/login-paths";
+
 import { useRouter } from "next/navigation";
 import {
   useForm,
@@ -17,10 +19,10 @@ import {
 import { getRecoveryErrorMessage } from "@/features/auth/utils/recovery-error";
 import type { VerifyOtpFormData } from "@/features/auth/types/type";
 import type { VerifyOtpRequestDTO } from "@/shared/repository/auth/dto";
+import { recoveryEmailKey, setRecoveryToken } from "@/features/auth/utils/recovery-session";
 
 export const useVerifyOtpForm = () => {
   const router = useRouter();
-
   const verifyMutation = useVerifyOtpMutation();
   const resendMutation = useResendOtpMutation();
 
@@ -32,21 +34,32 @@ export const useVerifyOtpForm = () => {
     formState: { errors, isSubmitting },
   } = useForm<VerifyOtpFormData>({
     resolver: zodResolver(verifyOtpSchema),
+
     mode: "onTouched",
+
     defaultValues: {
       otp: "",
     },
   });
 
   const onSubmit: SubmitHandler<VerifyOtpFormData> = async (data) => {
+    const email = sessionStorage.getItem(recoveryEmailKey);
+    if (!email) {
+      router.replace(loginPaths.forgotPassword);
+      return;
+    }
+    const payload: VerifyOtpRequestDTO = {
+      email,
+      otp: data.otp,
+    };
+
     try {
-      const payload: VerifyOtpRequestDTO = {
-        otp: data.otp,
-      };
+      setRecoveryToken(await verifyMutation.mutateAsync(payload));
+      verifyMutation.reset();
 
-      await verifyMutation.mutateAsync(payload);
-
-      reset();
+      reset({
+        otp: "",
+      });
 
       toast.add({
         title: "Verifikasi Berhasil",
@@ -54,7 +67,7 @@ export const useVerifyOtpForm = () => {
         type: "success",
       });
 
-      router.replace("/reset-password");
+      router.replace(loginPaths.resetPassword);
     } catch (error) {
       const message = getRecoveryErrorMessage(error, "verify-otp");
 
@@ -73,15 +86,15 @@ export const useVerifyOtpForm = () => {
         description: message,
         type: "error",
       });
-    } finally {
-      verifyMutation.reset();
     }
   };
 
   const onError: SubmitErrorHandler<VerifyOtpFormData> = (errors) => {
     toast.add({
       title: "Validasi Gagal",
-      description: errors.otp?.message,
+
+      description: errors.otp?.message ?? "Periksa kembali kode OTP.",
+
       type: "error",
     });
   };
@@ -92,7 +105,12 @@ export const useVerifyOtpForm = () => {
     }
 
     try {
-      await resendMutation.mutateAsync();
+      const email = sessionStorage.getItem(recoveryEmailKey);
+      if (!email) {
+        router.replace(loginPaths.forgotPassword);
+        return;
+      }
+      await resendMutation.mutateAsync({ email });
 
       reset({
         otp: "",
@@ -109,14 +127,13 @@ export const useVerifyOtpForm = () => {
         description: getRecoveryErrorMessage(error, "resend-otp"),
         type: "error",
       });
-    } finally {
-      resendMutation.reset();
     }
   };
 
   return {
     control,
     errors,
+
     isSubmitting: isSubmitting || verifyMutation.isPending,
     isResending: resendMutation.isPending,
     handleVerifyOtp: handleSubmit(onSubmit, onError),

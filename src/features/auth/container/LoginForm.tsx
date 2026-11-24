@@ -1,5 +1,7 @@
 "use client";
 
+import { loginPaths } from "@/features/auth/utils/login-paths";
+
 import Link from "next/link";
 import { ArrowRight, Mail, LoaderCircle } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
@@ -12,7 +14,7 @@ import { useAuthAnimation } from "@/features/auth/animations/auth.animation";
 
 const LoginForm = () => {
   const containerRef = useAuthAnimation();
-  const { register, errors, isSubmitting, handleLogin, handleGoogleLogin } =
+  const { register, errors, isSubmitting, handleLogin } =
     useLoginForm();
 
   return (
@@ -34,7 +36,7 @@ const LoginForm = () => {
       </div>
 
       <div data-auth-animate>
-        <GoogleButton label="Masuk dengan Google" onClick={handleGoogleLogin} />
+        <GoogleButton label="Masuk dengan Google" />
       </div>
 
       <div data-auth-animate>
@@ -50,7 +52,6 @@ const LoginForm = () => {
             type="email"
             placeholder="Masukkan alamat email"
             autoComplete="email"
-            error={errors.email?.message}
             disabled={isSubmitting}
             {...register("email")}
           />
@@ -70,19 +71,10 @@ const LoginForm = () => {
 
         <div
           data-auth-animate
-          className="flex items-center justify-between gap-3"
+          className="flex justify-end"
         >
-          <label className="text-secondary-dark flex cursor-pointer items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              disabled={isSubmitting}
-              className="accent-primary size-4 cursor-pointer"
-              {...register("remember")}
-            />
-            Ingat saya
-          </label>
           <Link
-            href="/forgot-password"
+            href={loginPaths.forgotPassword}
             className="text-primary text-sm font-semibold hover:underline"
           >
             Lupa kata sandi?

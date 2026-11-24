@@ -10,7 +10,24 @@ import {
   verifyOtpAction,
   resendOtpAction,
   resetPasswordAction,
+  verifyEmailAction,
+  resendVerificationAction,
 } from "@/shared/repository/auth/action";
+
+export const authKeys = {
+  all: ["auth"] as const,
+  me: ["auth", "me"] as const,
+};
+
+export const useMeQuery = () => {
+  return useQuery({
+    queryKey: authKeys.me,
+    queryFn: ({ signal }) => getMeAction(signal),
+    staleTime: 30 * 1000,
+    retry: false,
+    refetchOnWindowFocus: true,
+  });
+};
 
 export const useLoginMutation = () => {
   const queryClient = useQueryClient();
@@ -19,16 +36,14 @@ export const useLoginMutation = () => {
     mutationKey: ["auth", "login"],
     mutationFn: loginAction,
     retry: false,
-    gcTime: 0,
-    networkMode: "always",
 
     onSuccess: async () => {
       await queryClient.cancelQueries({
-        queryKey: ["auth", "me"],
+        queryKey: authKeys.me,
       });
 
-      await queryClient.invalidateQueries({
-        queryKey: ["auth", "me"],
+      queryClient.removeQueries({
+        queryKey: authKeys.me,
       });
     },
   });
@@ -38,17 +53,6 @@ export const useRegisterMutation = () => {
   return useMutation({
     mutationKey: ["auth", "register"],
     mutationFn: registerAction,
-    retry: false,
-    gcTime: 0,
-    networkMode: "always",
-  });
-};
-
-export const useMeQuery = () => {
-  return useQuery({
-    queryKey: ["auth", "me"],
-    queryFn: ({ signal }) => getMeAction(signal),
-    staleTime: 30 * 1000,
     retry: false,
   });
 };
@@ -63,9 +67,8 @@ export const useLogoutMutation = () => {
 
     onSuccess: async () => {
       await queryClient.cancelQueries();
-
       queryClient.clear();
-      queryClient.setQueryData(["auth", "me"], null);
+      queryClient.setQueryData(authKeys.me, null);
     },
   });
 };
@@ -75,8 +78,28 @@ export const useForgotPasswordMutation = () => {
     mutationKey: ["auth", "forgot-password"],
     mutationFn: forgotPasswordAction,
     retry: false,
-    gcTime: 0,
-    networkMode: "always",
+  });
+};
+
+export const useVerifyEmailMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationKey: ["auth", "verify-email"],
+    mutationFn: verifyEmailAction,
+    retry: false,
+    onSuccess: async (response) => {
+      if (!response.success || !response.data?.user.email_verified) return;
+      await queryClient.cancelQueries({ queryKey: authKeys.me });
+      queryClient.setQueryData(authKeys.me, response.data);
+    },
+  });
+};
+
+export const useResendVerificationMutation = () => {
+  return useMutation({
+    mutationKey: ["auth", "resend-verification"],
+    mutationFn: resendVerificationAction,
+    retry: false,
   });
 };
 
@@ -85,8 +108,6 @@ export const useVerifyOtpMutation = () => {
     mutationKey: ["auth", "verify-otp"],
     mutationFn: verifyOtpAction,
     retry: false,
-    gcTime: 0,
-    networkMode: "always",
   });
 };
 
@@ -95,8 +116,6 @@ export const useResendOtpMutation = () => {
     mutationKey: ["auth", "resend-otp"],
     mutationFn: resendOtpAction,
     retry: false,
-    gcTime: 0,
-    networkMode: "always",
   });
 };
 
@@ -107,14 +126,11 @@ export const useResetPasswordMutation = () => {
     mutationKey: ["auth", "reset-password"],
     mutationFn: resetPasswordAction,
     retry: false,
-    gcTime: 0,
-    networkMode: "always",
 
     onSuccess: async () => {
       await queryClient.cancelQueries();
-
       queryClient.clear();
-      queryClient.setQueryData(["auth", "me"], null);
+      queryClient.setQueryData(authKeys.me, null);
     },
   });
 };

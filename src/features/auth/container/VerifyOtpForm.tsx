@@ -1,5 +1,7 @@
 "use client";
 
+import { loginPaths } from "@/features/auth/utils/login-paths";
+
 import Link from "next/link";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
 import { Controller } from "react-hook-form";
@@ -29,7 +31,7 @@ const VerifyOtpForm = () => {
     <div ref={containerRef} className="w-full">
       <RecoveryHeader
         title="Verifikasi Email"
-        description="Jika email kamu terdaftar, kami telah mengirimkan kode verifikasi. Masukkan 6 digit kode OTP untuk melanjutkan."
+        description="Jika email kamu terdaftar, kami telah mengirimkan kode verifikasi. Masukkan 5 digit kode OTP untuk melanjutkan."
         icon={ShieldCheck}
       />
 
@@ -62,7 +64,7 @@ const VerifyOtpForm = () => {
 
                 containerClassName="w-full justify-center"
               >
-                <InputOTPGroup className="grid w-full grid-cols-6 gap-1.5 sm:gap-2">
+                <InputOTPGroup className="grid w-full grid-cols-5 gap-1.5 sm:gap-2">
                   {Array.from({ length: 5 }).map((_, index) => (
                     <InputOTPSlot
                       key={index}
@@ -121,7 +123,7 @@ const VerifyOtpForm = () => {
         className="border-primary-dark/20 mt-7 flex justify-center border-t pt-6"
       >
         <Link
-          href="/forgot-password"
+          href={loginPaths.forgotPassword}
           className="group text-secondary-dark hover:text-primary flex items-center gap-2 text-sm font-semibold transition-colors duration-300"
         >
           <ArrowLeft className="size-4 stroke-[1.8] transition-transform duration-300 group-hover:-translate-x-1" />
