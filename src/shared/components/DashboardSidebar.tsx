@@ -110,7 +110,7 @@ export default function DashboardSidebar() {
             priority
           />
           <span className="truncate text-xl font-extrabold tracking-tight text-[#285C46] group-data-[collapsible=icon]:hidden">
-            geazy.
+            GEAZY
           </span>
         </Link>
 
