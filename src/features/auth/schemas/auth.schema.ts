@@ -103,9 +103,21 @@ export const resetPasswordSchema = z
     path: ["confirmPassword"],
   });
 
+export const verifyEmailAddressSchema = verifyEmailSchema.pick({
+  email: true,
+});
+
+export const verifyEmailOtpSchema = verifyEmailSchema.pick({
+  otp: true,
+});
+
 export type LoginFormData = z.infer<typeof loginSchema>;
 export type RegisterFormData = z.infer<typeof registerSchema>;
 export type ForgotPasswordFormData = z.infer<typeof forgotPasswordSchema>;
 export type VerifyOtpFormData = z.infer<typeof verifyOtpSchema>;
 export type ResetPasswordFormData = z.infer<typeof resetPasswordSchema>;
 export type VerifyEmailFormData = z.infer<typeof verifyEmailSchema>;
+export type VerifyEmailAddressFormData = z.infer<
+  typeof verifyEmailAddressSchema
+>;
+export type VerifyEmailOtpFormData = z.infer<typeof verifyEmailOtpSchema>;
