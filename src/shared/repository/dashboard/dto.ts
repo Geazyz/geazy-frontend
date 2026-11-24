@@ -1,10 +1,3 @@
-export interface DashboardChildDTO {
-  id: string;
-  nickname: string;
-  age_months: number;
-  mpasi_eligible: boolean;
-}
-
 export interface DashboardGrowthDTO {
   id: string;
   measured_at: string;

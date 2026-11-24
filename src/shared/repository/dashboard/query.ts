@@ -2,18 +2,10 @@
 
 import { skipToken, useQuery } from "@tanstack/react-query";
 import {
-  getDashboardChildren,
   getDashboardGrowth,
   getDashboardNutrition,
   getDashboardRecommendations,
 } from "./action";
-
-export const useDashboardChildrenQuery = (enabled: boolean) =>
-  useQuery({
-    queryKey: ["dashboard", "children"],
-    queryFn: ({ signal }) => getDashboardChildren(signal),
-    enabled,
-  });
 
 export const useDashboardGrowthQuery = (childId: string) =>
   useQuery({
