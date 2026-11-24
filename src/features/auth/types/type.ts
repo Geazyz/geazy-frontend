@@ -1,4 +1,4 @@
-import { ComponentProps } from "react";
+import { ComponentProps, ComponentPropsWithRef } from "react";
 import { Input } from "@/shared/components/ui/input";
 import { LucideIcon } from "lucide-react";
 import type { z } from "zod";
@@ -15,11 +15,10 @@ export interface GoogleButtonProps {
   onClick: () => void;
 }
 
-export interface AuthInputProps extends ComponentProps<typeof Input> {
+export interface AuthInputProps extends ComponentPropsWithRef<"input"> {
   id: string;
   label: string;
   icon: LucideIcon;
-  error?: string;
 }
 
 export interface PasswordInputProps extends ComponentProps<typeof Input> {
