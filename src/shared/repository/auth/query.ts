@@ -11,11 +11,21 @@ import {
   verifyOtpAction,
   resendOtpAction,
   resetPasswordAction,
-} from "@/shared/repository/auth/action";
+} from "./action";
 
 export const authKeys = {
   all: ["auth"] as const,
   me: ["auth", "me"] as const,
+};
+
+export const useMeQuery = () => {
+  return useQuery({
+    queryKey: authKeys.me,
+    queryFn: ({ signal }) => getMeAction(signal),
+    staleTime: 30_000,
+    retry: false,
+    refetchOnWindowFocus: true,
+  });
 };
 
 export const useLoginMutation = () => {
@@ -31,7 +41,7 @@ export const useLoginMutation = () => {
         queryKey: authKeys.me,
       });
 
-      await queryClient.invalidateQueries({
+      queryClient.removeQueries({
         queryKey: authKeys.me,
       });
     },
@@ -43,16 +53,6 @@ export const useRegisterMutation = () => {
     mutationKey: ["auth", "register"],
     mutationFn: registerAction,
     retry: false,
-  });
-};
-
-export const useMeQuery = () => {
-  return useQuery({
-    queryKey: authKeys.me,
-    queryFn: ({ signal }) => getMeAction(signal),
-    staleTime: 30 * 1000,
-    retry: false,
-    refetchOnWindowFocus: true,
   });
 };
 

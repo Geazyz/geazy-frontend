@@ -1,5 +1,7 @@
 import { isAxiosError } from "axios";
+
 import api from "@/shared/lib/axios";
+
 import type {
   LoginRequestDTO,
   RegisterRequestDTO,
@@ -7,7 +9,7 @@ import type {
   ForgotPasswordRequestDTO,
   VerifyOtpRequestDTO,
   ResetPasswordRequestDTO,
-} from "@/shared/repository/auth/dto";
+} from "./dto";
 
 export const loginAction = async (payload: LoginRequestDTO): Promise<void> => {
   await api.post("/auth/login", payload);
@@ -23,9 +25,9 @@ export const getMeAction = async (
   signal?: AbortSignal,
 ): Promise<AuthMeResponseDTO | null> => {
   try {
-    const response = await api.get<AuthMeResponseDTO>("/auth/me", { signal });
+    const { data } = await api.get<AuthMeResponseDTO>("/auth/me", { signal });
 
-    return response.data;
+    return data;
   } catch (error) {
     if (isAxiosError(error) && error.response?.status === 401) {
       return null;
