@@ -1,12 +1,12 @@
 "use client";
 
 import { createContext, useContext, useState, type ReactNode } from "react";
-import { useDashboardChildrenQuery } from "@/shared/repository/dashboard/query";
+import { useChildProfilesQuery } from "@/shared/repository/profile/query";
 import { useMeQuery } from "@/shared/repository/auth/query";
 
 function useDashboardChildSelection(enabled: boolean) {
   const session = useMeQuery();
-  const children = useDashboardChildrenQuery(
+  const children = useChildProfilesQuery(
     enabled && Boolean(session.data) && !session.isError,
   );
   const [selectedId, selectChild] = useState("");
