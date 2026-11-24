@@ -10,7 +10,7 @@ import { useAuthAnimation } from "@/features/auth/animations/auth.animation";
 
 const ForgotPasswordForm = () => {
   const containerRef = useAuthAnimation();
-  const { register, errors, isSubmitting, handleForgotPassword } =
+  const { register, isSubmitting, handleForgotPassword } =
     useForgotPasswordForm();
 
   return (
@@ -34,7 +34,6 @@ const ForgotPasswordForm = () => {
             type="email"
             placeholder="Masukkan alamat email"
             autoComplete="email"
-            error={errors.email?.message}
             disabled={isSubmitting}
             {...register("email")}
           />
