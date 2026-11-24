@@ -24,6 +24,7 @@ export const useRegisterForm = () => {
     formState: { errors, isSubmitting },
   } = useForm<RegisterFormData>({
     resolver: zodResolver(registerSchema),
+
     mode: "onTouched",
 
     defaultValues: {
@@ -35,13 +36,13 @@ export const useRegisterForm = () => {
   });
 
   const onSubmit: SubmitHandler<RegisterFormData> = async (data) => {
-    try {
-      const payload: RegisterRequestDTO = {
-        name: data.name,
-        email: data.email,
-        password: data.password,
-      };
+    const payload: RegisterRequestDTO = {
+      name: data.name,
+      email: data.email,
+      password: data.password,
+    };
 
+    try {
       await registerMutation.mutateAsync(payload);
 
       toast.add({
@@ -57,8 +58,6 @@ export const useRegisterForm = () => {
         description: getAuthErrorMessage(error, "register"),
         type: "error",
       });
-    } finally {
-      registerMutation.reset();
     }
   };
 
@@ -77,8 +76,6 @@ export const useRegisterForm = () => {
   };
 
   const handleGoogleRegister = () => {
-    // TODO: Integrasikan Google OAuth dengan backend.
-
     toast.add({
       title: "Google Register Belum Tersedia",
       description: "Google OAuth belum terhubung.",
@@ -89,6 +86,7 @@ export const useRegisterForm = () => {
   return {
     register,
     errors,
+
     isSubmitting: isSubmitting || registerMutation.isPending,
     handleRegister: handleSubmit(onSubmit, onError),
     handleGoogleRegister,

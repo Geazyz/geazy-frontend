@@ -20,7 +20,6 @@ import type { VerifyOtpRequestDTO } from "@/shared/repository/auth/dto";
 
 export const useVerifyOtpForm = () => {
   const router = useRouter();
-
   const verifyMutation = useVerifyOtpMutation();
   const resendMutation = useResendOtpMutation();
 
@@ -32,21 +31,25 @@ export const useVerifyOtpForm = () => {
     formState: { errors, isSubmitting },
   } = useForm<VerifyOtpFormData>({
     resolver: zodResolver(verifyOtpSchema),
+
     mode: "onTouched",
+
     defaultValues: {
       otp: "",
     },
   });
 
   const onSubmit: SubmitHandler<VerifyOtpFormData> = async (data) => {
-    try {
-      const payload: VerifyOtpRequestDTO = {
-        otp: data.otp,
-      };
+    const payload: VerifyOtpRequestDTO = {
+      otp: data.otp,
+    };
 
+    try {
       await verifyMutation.mutateAsync(payload);
 
-      reset();
+      reset({
+        otp: "",
+      });
 
       toast.add({
         title: "Verifikasi Berhasil",
@@ -73,15 +76,15 @@ export const useVerifyOtpForm = () => {
         description: message,
         type: "error",
       });
-    } finally {
-      verifyMutation.reset();
     }
   };
 
   const onError: SubmitErrorHandler<VerifyOtpFormData> = (errors) => {
     toast.add({
       title: "Validasi Gagal",
-      description: errors.otp?.message,
+
+      description: errors.otp?.message ?? "Periksa kembali kode OTP.",
+
       type: "error",
     });
   };
@@ -109,14 +112,13 @@ export const useVerifyOtpForm = () => {
         description: getRecoveryErrorMessage(error, "resend-otp"),
         type: "error",
       });
-    } finally {
-      resendMutation.reset();
     }
   };
 
   return {
     control,
     errors,
+
     isSubmitting: isSubmitting || verifyMutation.isPending,
     isResending: resendMutation.isPending,
     handleVerifyOtp: handleSubmit(onSubmit, onError),

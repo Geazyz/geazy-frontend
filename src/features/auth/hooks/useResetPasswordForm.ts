@@ -25,7 +25,9 @@ export const useResetPasswordForm = () => {
     formState: { errors, isSubmitting },
   } = useForm<ResetPasswordFormData>({
     resolver: zodResolver(resetPasswordSchema),
+
     mode: "onTouched",
+
     defaultValues: {
       password: "",
       confirmPassword: "",
@@ -33,14 +35,17 @@ export const useResetPasswordForm = () => {
   });
 
   const onSubmit: SubmitHandler<ResetPasswordFormData> = async (data) => {
-    try {
-      const payload: ResetPasswordRequestDTO = {
-        password: data.password,
-      };
+    const payload: ResetPasswordRequestDTO = {
+      password: data.password,
+    };
 
+    try {
       await mutation.mutateAsync(payload);
 
-      reset();
+      reset({
+        password: "",
+        confirmPassword: "",
+      });
 
       toast.add({
         title: "Kata Sandi Berhasil Diperbarui",
@@ -49,14 +54,13 @@ export const useResetPasswordForm = () => {
       });
 
       router.replace("/login");
+      router.refresh();
     } catch (error) {
       toast.add({
         title: "Gagal Mengatur Ulang Kata Sandi",
         description: getRecoveryErrorMessage(error, "reset-password"),
         type: "error",
       });
-    } finally {
-      mutation.reset();
     }
   };
 
@@ -74,6 +78,7 @@ export const useResetPasswordForm = () => {
   return {
     register,
     errors,
+
     isSubmitting: isSubmitting || mutation.isPending,
     handleResetPassword: handleSubmit(onSubmit, onError),
   };

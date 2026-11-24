@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   useForm,
   type SubmitErrorHandler,
@@ -10,12 +11,14 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "@/shared/components/ui/toast";
 import { getAuthErrorMessage } from "@/shared/lib/api-error";
 import { loginSchema } from "@/features/auth/schemas/auth.schema";
-import { useLoginMutation } from "@/shared/repository/auth/query";
+import { useLoginMutation, authKeys } from "@/shared/repository/auth/query";
+import { getMeAction } from "@/shared/repository/auth/action";
 import type { LoginFormData } from "@/features/auth/types/type";
 import type { LoginRequestDTO } from "@/shared/repository/auth/dto";
 
 export const useLoginForm = () => {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const loginMutation = useLoginMutation();
 
   const {
@@ -24,6 +27,7 @@ export const useLoginForm = () => {
     formState: { errors, isSubmitting },
   } = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
+
     mode: "onTouched",
 
     defaultValues: {
@@ -34,14 +38,39 @@ export const useLoginForm = () => {
   });
 
   const onSubmit: SubmitHandler<LoginFormData> = async (data) => {
-    try {
-      const payload: LoginRequestDTO = {
-        email: data.email,
-        password: data.password,
-        remember: data.remember,
-      };
+    const payload: LoginRequestDTO = {
+      email: data.email,
+      password: data.password,
+      remember: data.remember,
+    };
 
+    try {
       await loginMutation.mutateAsync(payload);
+    } catch (error) {
+      toast.add({
+        title: "Gagal Masuk",
+        description: getAuthErrorMessage(error, "login"),
+        type: "error",
+      });
+
+      return;
+    }
+
+    try {
+      const session = await getMeAction();
+
+      if (!session?.user) {
+        toast.add({
+          title: "Sesi Tidak Tersedia",
+          description:
+            "Login diterima, tetapi sesi pengguna belum dapat diverifikasi.",
+          type: "error",
+        });
+
+        return;
+      }
+
+      queryClient.setQueryData(authKeys.me, session);
 
       toast.add({
         title: "Berhasil Masuk",
@@ -50,14 +79,14 @@ export const useLoginForm = () => {
       });
 
       router.replace("/dashboard");
-    } catch (error) {
+      router.refresh();
+    } catch {
       toast.add({
-        title: "Gagal Masuk",
-        description: getAuthErrorMessage(error, "login"),
+        title: "Gagal Memeriksa Sesi",
+        description:
+          "Login diterima, tetapi terjadi kesalahan saat mengambil data pengguna. Silakan coba kembali.",
         type: "error",
       });
-    } finally {
-      loginMutation.reset();
     }
   };
 
@@ -76,8 +105,6 @@ export const useLoginForm = () => {
   };
 
   const handleGoogleLogin = () => {
-    // TODO: Integrasikan Google OAuth dengan backend.
-
     toast.add({
       title: "Google Login Belum Tersedia",
       description: "Google OAuth belum terhubung.",
@@ -88,6 +115,7 @@ export const useLoginForm = () => {
   return {
     register,
     errors,
+
     isSubmitting: isSubmitting || loginMutation.isPending,
     handleLogin: handleSubmit(onSubmit, onError),
     handleGoogleLogin,

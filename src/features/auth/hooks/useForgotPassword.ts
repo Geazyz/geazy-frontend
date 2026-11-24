@@ -24,18 +24,20 @@ export const useForgotPasswordForm = () => {
     formState: { errors, isSubmitting },
   } = useForm<ForgotPasswordFormData>({
     resolver: zodResolver(forgotPasswordSchema),
+
     mode: "onTouched",
+
     defaultValues: {
       email: "",
     },
   });
 
   const onSubmit: SubmitHandler<ForgotPasswordFormData> = async (data) => {
-    try {
-      const payload: ForgotPasswordRequestDTO = {
-        email: data.email,
-      };
+    const payload: ForgotPasswordRequestDTO = {
+      email: data.email,
+    };
 
+    try {
       await mutation.mutateAsync(payload);
 
       toast.add({
@@ -51,15 +53,13 @@ export const useForgotPasswordForm = () => {
         description: getRecoveryErrorMessage(error, "forgot-password"),
         type: "error",
       });
-    } finally {
-      mutation.reset();
     }
   };
 
   const onError: SubmitErrorHandler<ForgotPasswordFormData> = (errors) => {
     toast.add({
       title: "Validasi Gagal",
-      description: errors.email?.message,
+      description: errors.email?.message ?? "Periksa kembali alamat email.",
       type: "error",
     });
   };
@@ -67,6 +67,7 @@ export const useForgotPasswordForm = () => {
   return {
     register,
     errors,
+
     isSubmitting: isSubmitting || mutation.isPending,
     handleForgotPassword: handleSubmit(onSubmit, onError),
   };
