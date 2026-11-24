@@ -14,18 +14,16 @@ export const growthMeasurementSchema = z.object({
       error: "Berat badan harus berupa angka",
     })
     .finite()
-    .min(0.1, "Berat badan harus lebih dari 0 kg")
-    .max(100, "Periksa kembali nilai berat badan"),
+    .min(0.5, "Berat badan minimal 0,5 kg")
+    .max(40, "Berat badan maksimal 40 kg"),
 
   lengthCm: z
     .number({
       error: "Panjang badan harus berupa angka",
     })
     .finite()
-    .min(20, "Periksa kembali panjang badan")
-    .max(200, "Periksa kembali panjang badan"),
-
-  notes: z.string().trim().max(200, "Catatan maksimal 200 karakter"),
+    .min(25, "Panjang atau tinggi badan minimal 25 cm")
+    .max(140, "Panjang atau tinggi badan maksimal 140 cm"),
 });
 
 export type GrowthMeasurementFormData = z.infer<typeof growthMeasurementSchema>;
