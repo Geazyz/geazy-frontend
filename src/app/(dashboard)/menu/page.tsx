@@ -1,3 +1,4 @@
+import { RequireActiveSession } from "@/features/auth/components/RequireSession";
 import type { Metadata } from "next";
 import Menu from "@/features/menu/container/Menu";
 
@@ -8,7 +9,11 @@ export const metadata: Metadata = {
 };
 
 const Page = () => {
-  return <Menu />;
+  return (
+    <RequireActiveSession>
+      <Menu />
+    </RequireActiveSession>
+  );
 };
 
 export default Page;

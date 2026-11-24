@@ -1,3 +1,4 @@
+import { RequireActiveSession } from "@/features/auth/components/RequireSession";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import MenuRecipeDetail from "@/features/menu/components/MenuRecipeDetail";
@@ -24,7 +25,11 @@ const MenuRecipePage = async ({ params }: MenuRecipePageProps) => {
     notFound();
   }
 
-  return <MenuRecipeDetail recipe={recipe} />;
+  return (
+    <RequireActiveSession>
+      <MenuRecipeDetail recipe={recipe} />
+    </RequireActiveSession>
+  );
 };
 
 export default MenuRecipePage;
