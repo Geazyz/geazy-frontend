@@ -1,7 +1,6 @@
 export interface LoginRequestDTO {
   email: string;
   password: string;
-  remember: boolean;
 }
 
 export interface RegisterRequestDTO {
@@ -26,6 +25,11 @@ export interface AuthUserDTO {
   id: string;
   name: string;
   email: string;
+}
+
+export interface LoginResponseDTO {
+  email: string;
+  password: string;
 }
 
 export interface AuthMeResponseDTO {

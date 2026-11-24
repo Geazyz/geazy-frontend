@@ -9,10 +9,14 @@ import type {
   ForgotPasswordRequestDTO,
   VerifyOtpRequestDTO,
   ResetPasswordRequestDTO,
+  LoginResponseDTO,
 } from "./dto";
 
-export const loginAction = async (payload: LoginRequestDTO): Promise<void> => {
-  await api.post("/auth/login", payload);
+export const loginAction = async (
+  payload: LoginRequestDTO,
+): Promise<unknown> => {
+  const { data } = await api.post("/auth/login", payload);
+  return data;
 };
 
 export const registerAction = async (

@@ -41,7 +41,6 @@ export const useLoginForm = () => {
     const payload: LoginRequestDTO = {
       email: data.email,
       password: data.password,
-      remember: data.remember,
     };
 
     try {
