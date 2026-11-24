@@ -10,6 +10,7 @@ import {
   verifyOtpAction,
   resendOtpAction,
   resetPasswordAction,
+  verifyEmailAction,
 } from "@/shared/repository/auth/action";
 
 export const authKeys = {
@@ -75,6 +76,14 @@ export const useForgotPasswordMutation = () => {
   return useMutation({
     mutationKey: ["auth", "forgot-password"],
     mutationFn: forgotPasswordAction,
+    retry: false,
+  });
+};
+
+export const useVerifyEmailMutation = () => {
+  return useMutation({
+    mutationKey: ["auth", "verify-email"],
+    mutationFn: verifyEmailAction,
     retry: false,
   });
 };

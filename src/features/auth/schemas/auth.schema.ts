@@ -21,6 +21,16 @@ export const loginSchema = z.object({
   remember: z.boolean(),
 });
 
+export const verifyEmailSchema = z.object({
+  email: emailSchema,
+
+  otp: z
+    .string()
+    .trim()
+    .min(1, "Kode OTP wajib diisi")
+    .regex(/^\d{5}$/, "Kode OTP harus terdiri dari 5 digit angka"),
+});
+
 export const registerSchema = z
   .object({
     display_name: z
@@ -98,3 +108,4 @@ export type RegisterFormData = z.infer<typeof registerSchema>;
 export type ForgotPasswordFormData = z.infer<typeof forgotPasswordSchema>;
 export type VerifyOtpFormData = z.infer<typeof verifyOtpSchema>;
 export type ResetPasswordFormData = z.infer<typeof resetPasswordSchema>;
+export type VerifyEmailFormData = z.infer<typeof verifyEmailSchema>;

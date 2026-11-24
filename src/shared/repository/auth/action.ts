@@ -9,7 +9,8 @@ import type {
   ForgotPasswordRequestDTO,
   VerifyOtpRequestDTO,
   ResetPasswordRequestDTO,
-  LoginResponseDTO,
+  VerifyEmailRequestDTO,
+  VerifyEmailResponseDTO,
 } from "./dto";
 
 export const loginAction = async (
@@ -65,4 +66,15 @@ export const resetPasswordAction = async (
   payload: ResetPasswordRequestDTO,
 ): Promise<void> => {
   await api.post("/auth/reset-password", payload);
+};
+
+export const verifyEmailAction = async (
+  payload: VerifyEmailRequestDTO,
+): Promise<VerifyEmailResponseDTO> => {
+  const { data } = await api.post<VerifyEmailResponseDTO>(
+    "/auth/verify-email",
+    payload,
+  );
+
+  return data;
 };
