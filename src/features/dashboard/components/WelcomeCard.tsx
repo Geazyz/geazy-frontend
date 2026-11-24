@@ -2,11 +2,8 @@
 
 import Link from "next/link";
 import { ArrowRight, Baby, Heart, NotebookPen, Plus } from "lucide-react";
-import { useDashboardData } from "@/shared/store/dashboard.store";
 
-export default function WelcomeCard() {
-  const { selectedChild } = useDashboardData();
-
+export default function WelcomeCard({ childName }: { childName: string }) {
   return (
     <section className="relative isolate overflow-hidden rounded-2xl bg-[#E0ECD6] px-5 py-6 sm:px-8 sm:py-8 lg:px-10">
       <div className="pointer-events-none absolute -top-36 -right-20 size-80 rounded-full border-46 border-white/20" />
@@ -18,8 +15,8 @@ export default function WelcomeCard() {
             Halo, Bunda!
           </h2>
           <p className="mt-3 max-w-lg text-sm leading-7 text-[#587B58] sm:text-base">
-            Pantau pertumbuhan dan nutrisi {selectedChild?.name ?? "si kecil"}{" "}
-            dengan lebih mudah. Setiap catatan membantu melihat perkembangannya.
+            Pantau pertumbuhan dan nutrisi {childName} dengan lebih mudah.
+            Setiap catatan membantu melihat perkembangannya.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link
