@@ -24,7 +24,6 @@ export const useRegisterForm = () => {
     formState: { errors, isSubmitting },
   } = useForm<RegisterFormData>({
     resolver: zodResolver(registerSchema),
-
     mode: "onTouched",
 
     defaultValues: {
@@ -45,13 +44,18 @@ export const useRegisterForm = () => {
     try {
       await registerMutation.mutateAsync(payload);
 
+      try {
+        sessionStorage.setItem("geazy_pending_verification_email", data.email);
+      } catch {}
+
       toast.add({
         title: "Registrasi Berhasil",
-        description: "Akun berhasil dibuat. Silakan masuk.",
+        description:
+          "Akun berhasil dibuat. Silakan verifikasi email terlebih dahulu.",
         type: "success",
       });
 
-      router.replace("/login");
+      router.replace("/verify-email");
     } catch (error) {
       toast.add({
         title: "Registrasi Gagal",
@@ -70,7 +74,6 @@ export const useRegisterForm = () => {
         errors.password?.message ??
         errors.confirmPassword?.message ??
         "Periksa kembali data yang kamu masukkan.",
-
       type: "error",
     });
   };
@@ -86,7 +89,6 @@ export const useRegisterForm = () => {
   return {
     register,
     errors,
-
     isSubmitting: isSubmitting || registerMutation.isPending,
     handleRegister: handleSubmit(onSubmit, onError),
     handleGoogleRegister,
