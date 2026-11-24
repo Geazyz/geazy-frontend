@@ -7,7 +7,7 @@ import { useMeQuery } from "@/shared/repository/auth/query";
 
 const publicPaths = new Set(["/", "/login", "/register"]);
 
-function PrivatePage({ children }: { children: ReactNode }) {
+export function RequireActiveSession({ children }: { children: ReactNode }) {
   const router = useRouter();
   const session = useMeQuery();
 
@@ -19,7 +19,10 @@ function PrivatePage({ children }: { children: ReactNode }) {
     return (
       <main className="grid min-h-dvh place-content-center gap-4 px-6 text-center">
         <p role="alert">Sesi tidak dapat diperiksa.</p>
-        <Button disabled={session.isFetching} onClick={() => void session.refetch()}>
+        <Button
+          disabled={session.isFetching}
+          onClick={() => void session.refetch()}
+        >
           Coba lagi
         </Button>
       </main>
@@ -27,7 +30,11 @@ function PrivatePage({ children }: { children: ReactNode }) {
   }
 
   if (!session.data) {
-    return <p role="status" className="p-6 text-center">Memeriksa sesi…</p>;
+    return (
+      <p role="status" className="p-6 text-center">
+        Memeriksa sesi…
+      </p>
+    );
   }
 
   return children;
@@ -35,5 +42,9 @@ function PrivatePage({ children }: { children: ReactNode }) {
 
 export default function RequireSession({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  return publicPaths.has(pathname) ? children : <PrivatePage>{children}</PrivatePage>;
+  return publicPaths.has(pathname) ? (
+    children
+  ) : (
+    <RequireActiveSession>{children}</RequireActiveSession>
+  );
 }
