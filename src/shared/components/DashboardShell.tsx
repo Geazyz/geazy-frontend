@@ -2,9 +2,12 @@
 
 import type { ReactNode, CSSProperties } from "react";
 import { SidebarInset, SidebarProvider } from "@/shared/components/ui/sidebar";
+
 import DashboardSidebar from "@/shared/components/DashboardSidebar";
 import DashboardTopbar from "@/shared/components/DashboardTopbar";
 import DashboardMobileNav from "@/shared/components/DashboardMobileNav";
+
+import { useSidebarState } from "@/shared/hooks/useSidebarState";
 
 interface DashboardShellProps {
   children: ReactNode;
@@ -12,9 +15,12 @@ interface DashboardShellProps {
 }
 
 const DashboardShell = ({ children, defaultOpen }: DashboardShellProps) => {
+  const { open, setOpen } = useSidebarState(defaultOpen);
+
   return (
     <SidebarProvider
-      defaultOpen={defaultOpen}
+      open={open}
+      onOpenChange={setOpen}
       style={
         {
           "--sidebar-width": "17rem",
