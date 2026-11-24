@@ -11,6 +11,7 @@ import {
   resendOtpAction,
   resetPasswordAction,
   verifyEmailAction,
+  resendVerificationAction,
 } from "@/shared/repository/auth/action";
 
 export const authKeys = {
@@ -81,9 +82,23 @@ export const useForgotPasswordMutation = () => {
 };
 
 export const useVerifyEmailMutation = () => {
+  const queryClient = useQueryClient();
   return useMutation({
     mutationKey: ["auth", "verify-email"],
     mutationFn: verifyEmailAction,
+    retry: false,
+    onSuccess: async (response) => {
+      if (!response.success || !response.data?.user.email_verified) return;
+      await queryClient.cancelQueries({ queryKey: authKeys.me });
+      queryClient.setQueryData(authKeys.me, response.data);
+    },
+  });
+};
+
+export const useResendVerificationMutation = () => {
+  return useMutation({
+    mutationKey: ["auth", "resend-verification"],
+    mutationFn: resendVerificationAction,
     retry: false,
   });
 };

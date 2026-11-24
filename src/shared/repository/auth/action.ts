@@ -1,7 +1,10 @@
 import { isAxiosError } from "axios";
-
 import api from "@/shared/lib/axios";
-
+import {
+  endAuthSession,
+  setAuthSession,
+  withAuthSession,
+} from "@/shared/lib/auth-session";
 import type {
   LoginRequestDTO,
   RegisterRequestDTO,
@@ -11,13 +14,26 @@ import type {
   ResetPasswordRequestDTO,
   VerifyEmailRequestDTO,
   VerifyEmailResponseDTO,
+  ApiResponseDTO,
+  AuthSessionDTO,
+  AuthUserDTO,
 } from "./dto";
 
 export const loginAction = async (
   payload: LoginRequestDTO,
-): Promise<unknown> => {
-  const { data } = await api.post("/auth/login", payload);
-  return data;
+): Promise<AuthMeResponseDTO> => {
+  const { data } = await api.post<ApiResponseDTO<AuthSessionDTO>>(
+    "/auth/login",
+    payload,
+  );
+
+  if (!data.success || !data.data?.access_token || !data.data.user) {
+    throw new Error(data.error?.message ?? "Sesi tidak tersedia.");
+  }
+
+  setAuthSession(data.data);
+
+  return { user: data.data.user };
 };
 
 export const registerAction = async (
@@ -30,9 +46,14 @@ export const getMeAction = async (
   signal?: AbortSignal,
 ): Promise<AuthMeResponseDTO | null> => {
   try {
-    const { data } = await api.get<AuthMeResponseDTO>("/auth/me", { signal });
+    const result = await withAuthSession((token) =>
+      api.get<ApiResponseDTO<AuthUserDTO>>("/auth/me", {
+        signal,
+        headers: { Authorization: `Bearer ${token}` },
+      }),
+    );
 
-    return data;
+    return result?.data.data ? { user: result.data.data } : null;
   } catch (error) {
     if (isAxiosError(error) && error.response?.status === 401) {
       return null;
@@ -43,7 +64,20 @@ export const getMeAction = async (
 };
 
 export const logoutAction = async (): Promise<void> => {
-  await api.post("/auth/logout");
+  await endAuthSession();
+};
+
+export const changePasswordAction = async (payload: {
+  old_password: string;
+  new_password: string;
+}): Promise<void> => {
+  const result = await withAuthSession((token) =>
+    api.post("/auth/change-password", payload, {
+      headers: { Authorization: `Bearer ${token}` },
+    }),
+  );
+
+  if (!result) throw new Error("Sesi tidak tersedia.");
 };
 
 export const forgotPasswordAction = async (
@@ -54,27 +88,59 @@ export const forgotPasswordAction = async (
 
 export const verifyOtpAction = async (
   payload: VerifyOtpRequestDTO,
-): Promise<void> => {
-  await api.post("/auth/verify-otp", payload);
+): Promise<string> => {
+  const { data } = await api.post<
+    ApiResponseDTO<{ reset_token?: string; token?: string }>
+  >("/auth/verify-otp", payload);
+
+  const token = data.data?.reset_token ?? data.data?.token;
+
+  if (!data.success || !token) {
+    throw new Error(data.error?.message ?? "Token pemulihan tidak tersedia.");
+  }
+
+  return token;
 };
 
-export const resendOtpAction = async (): Promise<void> => {
-  await api.post("/auth/resend-otp");
+export const resendOtpAction = async (
+  payload: ForgotPasswordRequestDTO,
+): Promise<void> => {
+  await api.post("/auth/resend-otp", payload);
 };
 
 export const resetPasswordAction = async (
   payload: ResetPasswordRequestDTO,
 ): Promise<void> => {
   await api.post("/auth/reset-password", payload);
+
+  setAuthSession(null);
 };
 
 export const verifyEmailAction = async (
   payload: VerifyEmailRequestDTO,
-): Promise<VerifyEmailResponseDTO> => {
+): Promise<ApiResponseDTO<AuthMeResponseDTO>> => {
   const { data } = await api.post<VerifyEmailResponseDTO>(
     "/auth/verify-email",
     payload,
   );
 
-  return data;
+  if (
+    data.success &&
+    data.data?.access_token &&
+    data.data.user?.email_verified
+  ) {
+    setAuthSession(data.data);
+  }
+  const { data: session, ...response } = data;
+
+  return {
+    ...response,
+    data: session?.access_token && session.user ? { user: session.user } : null,
+  };
+};
+
+export const resendVerificationAction = async (
+  email: string,
+): Promise<void> => {
+  await api.post("/auth/resend-verification", { email });
 };

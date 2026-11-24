@@ -14,25 +14,16 @@ export interface ForgotPasswordRequestDTO {
 }
 
 export interface VerifyOtpRequestDTO {
+  email: string;
   otp: string;
 }
 
 export interface ResetPasswordRequestDTO {
   password: string;
+  reset_token: string;
 }
 
 export interface AuthUserDTO {
-  id: string;
-  name: string;
-  email: string;
-}
-
-export interface VerifyEmailRequestDTO {
-  email: string;
-  otp: string;
-}
-
-export interface VerifyEmailUserDTO {
   id: string;
   display_name: string;
   email: string;
@@ -42,15 +33,20 @@ export interface VerifyEmailUserDTO {
   role: string;
 }
 
-export interface VerifyEmailResponseDTO {
+export interface VerifyEmailRequestDTO {
+  email: string;
+  otp: string;
+}
+
+export interface AuthSessionDTO {
+  access_token: string;
+  expires_in: number;
+  user: AuthUserDTO;
+}
+
+export interface ApiResponseDTO<T> {
   success: boolean;
-
-  data: {
-    access_token: string;
-    expires_in: number;
-    user: VerifyEmailUserDTO;
-  } | null;
-
+  data: T | null;
   error?: {
     code: string;
     message: string;
@@ -65,11 +61,7 @@ export interface VerifyEmailResponseDTO {
   request_id?: string;
 }
 
-export interface LoginResponseDTO {
-  email: string;
-  password: string;
-}
-
+export type VerifyEmailResponseDTO = ApiResponseDTO<AuthSessionDTO>;
 export interface AuthMeResponseDTO {
   user: AuthUserDTO;
 }
