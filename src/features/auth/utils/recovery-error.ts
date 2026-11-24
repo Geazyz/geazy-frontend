@@ -1,13 +1,13 @@
 import { isAxiosError } from "axios";
 
 type RecoveryOperation =
-  "forgot-password" | "verify-otp" | "resend-otp" | "reset-password";
+  "forgot-password" | "verify-otp" | "resend-otp" | "reset-password" | "change-password";
 
 export const getRecoveryErrorMessage = (
   error: unknown,
   operation: RecoveryOperation,
 ): string => {
-  if (!isAxiosError(error)) {
+  if (!isAxiosError<{ error?: { message?: string } }>(error)) {
     return "Terjadi kesalahan yang tidak terduga.";
   }
 
@@ -16,6 +16,7 @@ export const getRecoveryErrorMessage = (
   }
 
   const status = error.response.status;
+  const message = error.response.data?.error?.message;
 
   if (status === 429) {
     return "Terlalu banyak percobaan. Silakan coba lagi nanti.";
@@ -40,6 +41,8 @@ export const getRecoveryErrorMessage = (
       return "Kata sandi tidak dapat digunakan. Periksa kembali kata sandi kamu.";
     }
   }
+
+  if (typeof message === "string") return message;
 
   return "Permintaan gagal diproses. Silakan coba kembali.";
 };
