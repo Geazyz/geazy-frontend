@@ -40,9 +40,7 @@ export const useVerifyEmailAddressForm = () => {
       if (savedEmail) {
         setValue("email", savedEmail);
       }
-    } catch {
-      // Pengguna tetap bisa mengisi email manual.
-    }
+    } catch {}
   }, [setValue]);
 
   const onSubmit: SubmitHandler<VerifyEmailAddressFormData> = (data) => {

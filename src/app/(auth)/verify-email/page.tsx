@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import VerifyEmail from "@/features/auth/container/VerifyEmail";
+import VerifyEmailAddressForm from "@/features/auth/container/VerifyEmailAddressForm";
 
 export const metadata: Metadata = {
   title: "Verifikasi Email | Geazy",
@@ -7,7 +7,7 @@ export const metadata: Metadata = {
 };
 
 const Page = () => {
-  return <VerifyEmail />;
+  return <VerifyEmailAddressForm />;
 };
 
 export default Page;
