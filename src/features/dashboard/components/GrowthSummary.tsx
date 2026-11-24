@@ -1,6 +1,6 @@
 "use client";
 
-import { useGrowthData } from "@/features/growth/hooks/useGrowthData";
+import type { DashboardMeasurement } from "@/features/dashboard/types/type";
 import {
   formatGrowthDate,
   formatGrowthNumber,
@@ -8,8 +8,12 @@ import {
 import { growthSummaryConfig } from "@/features/dashboard/constant/growth-summary-constant";
 import GrowthSummaryCard from "@/features/dashboard/components/GrowthSummaryCard";
 
-const GrowthSummary = () => {
-  const { latestMeasurement, measurements } = useGrowthData();
+const GrowthSummary = ({
+  measurements,
+}: {
+  measurements: DashboardMeasurement[];
+}) => {
+  const latestMeasurement = measurements.at(-1);
 
   const values = {
     weight: latestMeasurement
