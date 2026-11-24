@@ -1,6 +1,8 @@
 "use client";
 
 import type { ReactNode, CSSProperties } from "react";
+import { usePathname } from "next/navigation";
+import DashboardChildProvider from "@/features/dashboard/container/DashboardChildProvider";
 import { SidebarInset, SidebarProvider } from "@/shared/components/ui/sidebar";
 
 import DashboardSidebar from "@/shared/components/DashboardSidebar";
@@ -16,8 +18,9 @@ interface DashboardShellProps {
 
 const DashboardShell = ({ children, defaultOpen }: DashboardShellProps) => {
   const { open, setOpen } = useSidebarState(defaultOpen);
+  const pathname = usePathname();
 
-  return (
+  const shell = (
     <SidebarProvider
       open={open}
       onOpenChange={setOpen}
@@ -46,6 +49,12 @@ const DashboardShell = ({ children, defaultOpen }: DashboardShellProps) => {
         <DashboardMobileNav />
       </SidebarInset>
     </SidebarProvider>
+  );
+
+  return (
+    <DashboardChildProvider enabled={pathname === "/dashboard"}>
+      {shell}
+    </DashboardChildProvider>
   );
 };
 

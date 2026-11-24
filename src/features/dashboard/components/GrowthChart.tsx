@@ -11,17 +11,20 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { useGrowthData } from "@/features/growth/hooks/useGrowthData";
+import type { DashboardMeasurement } from "@/features/dashboard/types/type";
 import {
   formatGrowthDate,
   formatGrowthNumber,
   formatGrowthShortDate,
 } from "@/features/growth/utils/growth.utils";
 
-const GrowthChart = () => {
-  const { selectedChild, measurements } = useGrowthData();
-  const chartData = [...measurements].reverse();
-
+const GrowthChart = ({
+  childName,
+  measurements,
+}: {
+  childName: string;
+  measurements: DashboardMeasurement[];
+}) => {
   return (
     <section className="h-full min-w-0 rounded-[24px] border border-[#E8EDE4] bg-white p-5 shadow-[0_3px_12px_rgba(30,70,45,0.03)] sm:p-6">
       <div className="mb-5 flex items-start justify-between gap-3">
@@ -35,7 +38,7 @@ const GrowthChart = () => {
           </div>
 
           <p className="mt-1 text-xs text-[#7E9279]">
-            Riwayat berat badan {selectedChild?.name}
+            Riwayat berat badan {childName}
           </p>
         </div>
 
@@ -48,11 +51,11 @@ const GrowthChart = () => {
         </Link>
       </div>
 
-      {chartData.length > 0 ? (
+      {measurements.length > 0 ? (
         <div className="h-60 w-full min-w-0 sm:h-64">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart
-              data={chartData}
+              data={measurements}
               margin={{
                 top: 10,
                 right: 12,
