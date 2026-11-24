@@ -1,5 +1,7 @@
 "use client";
 
+import { loginPaths } from "@/features/auth/utils/login-paths";
+
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -9,6 +11,7 @@ import {
 } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "@/shared/components/ui/toast";
+import { useResendVerificationMutation } from "@/shared/repository/auth/query";
 import {
   verifyEmailAddressSchema,
   type VerifyEmailAddressFormData,
@@ -18,6 +21,7 @@ const EMAIL_STORAGE_KEY = "geazy_pending_verification_email";
 
 export const useVerifyEmailAddressForm = () => {
   const router = useRouter();
+  const resend = useResendVerificationMutation();
 
   const {
     register,
@@ -43,15 +47,15 @@ export const useVerifyEmailAddressForm = () => {
     } catch {}
   }, [setValue]);
 
-  const onSubmit: SubmitHandler<VerifyEmailAddressFormData> = (data) => {
+  const onSubmit: SubmitHandler<VerifyEmailAddressFormData> = async (data) => {
     try {
       sessionStorage.setItem(EMAIL_STORAGE_KEY, data.email);
-
-      router.push("/verify-email/otp");
+      await resend.mutateAsync(data.email);
+      router.push(loginPaths.verifyEmailOtp);
     } catch {
       toast.add({
         title: "Gagal Melanjutkan",
-        description: "Penyimpanan sementara browser tidak tersedia.",
+        description: "Kode verifikasi tidak dapat dikirim. Silakan coba lagi.",
         type: "error",
       });
     }

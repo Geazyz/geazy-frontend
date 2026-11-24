@@ -18,7 +18,6 @@ const RegisterForm = () => {
     errors,
     isSubmitting,
     handleRegister,
-    handleGoogleRegister,
   } = useRegisterForm();
 
   return (
@@ -40,10 +39,7 @@ const RegisterForm = () => {
       </div>
 
       <div data-auth-animate>
-        <GoogleButton
-          label="Daftar dengan Google"
-          onClick={handleGoogleRegister}
-        />
+        <GoogleButton label="Daftar dengan Google" />
       </div>
 
       <div data-auth-animate>

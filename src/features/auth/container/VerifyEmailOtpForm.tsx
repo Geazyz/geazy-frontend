@@ -1,5 +1,7 @@
 "use client";
 
+import { loginPaths } from "@/features/auth/utils/login-paths";
+
 import Link from "next/link";
 import { Controller } from "react-hook-form";
 import { REGEXP_ONLY_DIGITS } from "input-otp";
@@ -16,7 +18,7 @@ import { useVerifyEmailOtpForm } from "@/features/auth/hooks/useVerifyEmailOtpFo
 
 const VerifyEmailOtpForm = () => {
   const containerRef = useAuthAnimation();
-  const { email, control, errors, isSubmitting, handleVerifyOtp } =
+  const { email, control, errors, isSubmitting, isResending, handleResend, handleVerifyOtp } =
     useVerifyEmailOtpForm();
 
   return (
@@ -35,7 +37,7 @@ const VerifyEmailOtpForm = () => {
         </p>
 
         <Link
-          href="/verify-email"
+          href={loginPaths.verifyEmail}
           className="text-secondary-dark mt-2 inline-flex items-center gap-1 text-xs font-semibold hover:underline"
         >
           <ArrowLeft className="size-3.5" />
@@ -115,6 +117,12 @@ const VerifyEmailOtpForm = () => {
           </Button>
         </div>
       </form>
+
+      <div className="mt-4 text-center">
+        <Button type="button" variant="ghost" disabled={!email || isResending || isSubmitting} onClick={handleResend}>
+          {isResending ? "Mengirim kode…" : "Kirim ulang kode"}
+        </Button>
+      </div>
 
       <p
         data-auth-animate
