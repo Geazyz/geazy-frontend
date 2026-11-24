@@ -27,7 +27,7 @@ const getVerifyEmailErrorMessage = (error: unknown): string => {
     if (message) return message;
 
     if (error.response?.status === 429) {
-      return "Terlalu banyak percobaan. Silakan coba lagi nanti.";
+      return "Terlalu banyak percobaan. Coba lagi nanti.";
     }
 
     if (!error.response) {
@@ -44,11 +44,11 @@ const getVerifyEmailErrorMessage = (error: unknown): string => {
 
 export const useVerifyEmailForm = () => {
   const router = useRouter();
-
   const mutation = useVerifyEmailMutation();
 
   const {
     register,
+    control,
     handleSubmit,
     setValue,
     formState: { errors, isSubmitting },
@@ -94,8 +94,8 @@ export const useVerifyEmailForm = () => {
       } catch {}
 
       toast.add({
-        title: "Email Berhasil Diverifikasi",
-        description: "Email kamu sudah aktif. Silakan masuk ke Geazy.",
+        title: "Verifikasi Berhasil",
+        description: "Email berhasil diverifikasi. Silakan masuk ke Geazy.",
         type: "success",
       });
 
@@ -122,7 +122,9 @@ export const useVerifyEmailForm = () => {
 
   return {
     register,
+    control,
     errors,
+
     isSubmitting: isSubmitting || mutation.isPending,
     handleVerifyEmail: handleSubmit(onSubmit, onError),
   };
