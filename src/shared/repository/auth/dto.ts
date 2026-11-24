@@ -5,7 +5,7 @@ export interface LoginRequestDTO {
 }
 
 export interface RegisterRequestDTO {
-  name: string;
+  display_name: string;
   email: string;
   password: string;
 }

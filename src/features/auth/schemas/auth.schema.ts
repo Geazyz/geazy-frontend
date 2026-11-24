@@ -23,7 +23,7 @@ export const loginSchema = z.object({
 
 export const registerSchema = z
   .object({
-    name: z
+    display_name: z
       .string()
       .trim()
       .min(2, "Nama lengkap minimal 2 karakter")
@@ -32,9 +32,42 @@ export const registerSchema = z
     password: passwordSchema,
     confirmPassword: confirmPasswordSchema,
   })
-  .refine((data) => data.password === data.confirmPassword, {
-    message: "Konfirmasi kata sandi tidak sesuai",
-    path: ["confirmPassword"],
+  .superRefine((data, ctx) => {
+    if (data.password !== data.confirmPassword) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["confirmPassword"],
+        message: "Konfirmasi kata sandi tidak sesuai",
+      });
+    }
+
+    const nameParts = data.display_name
+      .toLowerCase()
+      .split(/\s+/)
+      .filter((part) => part.length >= 4);
+
+    const emailUsername = data.email.split("@")[0].toLowerCase();
+
+    const emailParts = emailUsername
+      .split(/[._+-]/)
+      .filter((part) => part.length >= 4);
+
+    const personalInformation = [...nameParts, ...emailParts];
+
+    const normalizedPassword = data.password.toLowerCase();
+
+    const containsPersonalInfo = personalInformation.some((part) =>
+      normalizedPassword.includes(part),
+    );
+
+    if (containsPersonalInfo) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["password"],
+        message:
+          "Kata sandi tidak boleh mengandung nama atau bagian alamat email.",
+      });
+    }
   });
 
 export const forgotPasswordSchema = z.object({

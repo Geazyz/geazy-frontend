@@ -28,7 +28,7 @@ export const useRegisterForm = () => {
     mode: "onTouched",
 
     defaultValues: {
-      name: "",
+      display_name: "",
       email: "",
       password: "",
       confirmPassword: "",
@@ -37,7 +37,7 @@ export const useRegisterForm = () => {
 
   const onSubmit: SubmitHandler<RegisterFormData> = async (data) => {
     const payload: RegisterRequestDTO = {
-      name: data.name,
+      display_name: data.display_name,
       email: data.email,
       password: data.password,
     };
@@ -65,7 +65,7 @@ export const useRegisterForm = () => {
     toast.add({
       title: "Validasi Gagal",
       description:
-        errors.name?.message ??
+        errors.display_name?.message ??
         errors.email?.message ??
         errors.password?.message ??
         errors.confirmPassword?.message ??

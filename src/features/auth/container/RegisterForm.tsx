@@ -63,9 +63,8 @@ const RegisterForm = () => {
             type="text"
             placeholder="Masukkan nama lengkap"
             autoComplete="name"
-            error={errors.name?.message}
             disabled={isSubmitting}
-            {...register("name")}
+            {...register("display_name")}
           />
         </div>
 
@@ -77,7 +76,6 @@ const RegisterForm = () => {
             type="email"
             placeholder="Masukkan alamat email"
             autoComplete="email"
-            error={errors.email?.message}
             disabled={isSubmitting}
             {...register("email")}
           />
@@ -98,7 +96,8 @@ const RegisterForm = () => {
 
           {!errors.password && (
             <p id="password-hint" className="text-secondary-dark text-xs">
-              Minimal 8 karakter.
+              Minimal 10 karakter. Hindari kata sandi umum, urutan angka, atau
+              informasi pribadi.
             </p>
           )}
         </div>

@@ -50,7 +50,6 @@ const LoginForm = () => {
             type="email"
             placeholder="Masukkan alamat email"
             autoComplete="email"
-            error={errors.email?.message}
             disabled={isSubmitting}
             {...register("email")}
           />
