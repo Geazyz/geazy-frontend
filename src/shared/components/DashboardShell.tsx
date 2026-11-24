@@ -53,7 +53,11 @@ const DashboardShell = ({ children, defaultOpen }: DashboardShellProps) => {
 
   return (
     <DashboardChildProvider
-      enabled={pathname === "/dashboard" || pathname === "/profile"}
+      enabled={
+        pathname === "/dashboard" ||
+        pathname === "/profile" ||
+        pathname === "/growth"
+      }
     >
       {shell}
     </DashboardChildProvider>

@@ -3,10 +3,10 @@
 import { useDashboardChild } from "./DashboardChildProvider";
 import { getLocalDateString } from "@/features/nutrilog/utils/nutrilog.utils";
 import {
-  useDashboardGrowthQuery,
   useDashboardNutritionQuery,
   useDashboardRecommendationsQuery,
 } from "@/shared/repository/dashboard/query";
+import { useGrowthRecordsQuery } from "@/shared/repository/growth/query";
 import ChildSwitcher from "@/shared/components/ChildSwitcher";
 import EmptyDashboard from "@/features/dashboard/components/EmptyDashboard";
 import GrowthChart from "@/features/dashboard/components/GrowthChart";
@@ -20,7 +20,7 @@ const Dashboard = () => {
   const selectedChild = selection?.selectedChild;
   const childId = selectedChild?.id ?? "";
   const date = getLocalDateString();
-  const growth = useDashboardGrowthQuery(childId);
+  const growth = useGrowthRecordsQuery(childId);
   const nutrition = useDashboardNutritionQuery(childId, date);
   const menu = useDashboardRecommendationsQuery(
     selectedChild?.mpasi_eligible ? childId : "",
