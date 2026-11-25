@@ -1,5 +1,6 @@
 import { isAxiosError } from "axios";
 import api from "@/shared/lib/axios";
+import { sessionApiConfig } from "@/shared/lib/session-api";
 import {
   endAuthSession,
   setAuthSession,
@@ -25,6 +26,7 @@ export const loginAction = async (
   const { data } = await api.post<ApiResponseDTO<AuthSessionDTO>>(
     "/auth/login",
     payload,
+    sessionApiConfig(),
   );
 
   if (!data.success || !data.data?.access_token || !data.data.user) {
@@ -122,6 +124,7 @@ export const verifyEmailAction = async (
   const { data } = await api.post<VerifyEmailResponseDTO>(
     "/auth/verify-email",
     payload,
+    sessionApiConfig(),
   );
 
   if (

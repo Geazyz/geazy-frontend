@@ -4,6 +4,7 @@ import type {
   AuthSessionDTO,
 } from "@/shared/repository/auth/dto";
 import api from "./axios";
+import { sessionApiConfig } from "./session-api";
 
 let session: AuthSessionDTO | null = null;
 let expiresAt = 0;
@@ -22,7 +23,7 @@ export function refreshAuthSession() {
   const startedAt = generation;
 
   refreshInFlight = api
-    .post<ApiResponseDTO<AuthSessionDTO>>("/auth/refresh", {})
+    .post<ApiResponseDTO<AuthSessionDTO>>("/auth/refresh", {}, sessionApiConfig())
     .then(({ data }) => {
       if (generation !== startedAt) return session;
 
@@ -75,7 +76,7 @@ export async function withAuthSession<T>(
 export async function endAuthSession() {
   await refreshInFlight?.catch(() => undefined);
   try {
-    await api.post("/auth/logout", {});
+    await api.post("/auth/logout", {}, sessionApiConfig());
   } finally {
     setAuthSession(null);
   }
