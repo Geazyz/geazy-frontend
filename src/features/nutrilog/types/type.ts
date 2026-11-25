@@ -35,7 +35,7 @@ export type CreateNutrilogEntry = Omit<NutrilogEntry, "id" | "createdAt">;
 export interface NutritionTrendPoint {
   date: string;
   label: string;
-  energyKcal: number;
+  energyKcal: number | null;
 }
 
 export type NutritionTotals = FoodNutrition;

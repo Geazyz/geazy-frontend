@@ -23,6 +23,7 @@ function useRefreshChildProfiles() {
       client.invalidateQueries({ queryKey: childProfilesKey }),
       client.invalidateQueries({ queryKey: ["dashboard"] }),
       client.invalidateQueries({ queryKey: ["growth"] }),
+      client.invalidateQueries({ queryKey: ["nutrilog"] }),
     ]);
   };
 }
