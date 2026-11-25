@@ -4,11 +4,6 @@ interface DashboardNutrientsDTO {
   iron_mg: number;
 }
 
-export interface DashboardNutritionDTO {
-  logs_count: number;
-  logs: { total_nutrients: DashboardNutrientsDTO }[] | null;
-}
-
 export interface DashboardRecipeDTO {
   recipe_id: string;
   title: string;
