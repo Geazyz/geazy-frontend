@@ -1,8 +1,7 @@
 import { RequireActiveSession } from "@/features/auth/components/RequireSession";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import MenuRecipeDetail from "@/features/menu/components/MenuRecipeDetail";
-import { getMenuRecipeById } from "@/features/menu/utils/menu.utils";
 
 export const metadata: Metadata = {
   title: "Detail Resep MPASI | Geazy",
@@ -12,24 +11,21 @@ export const metadata: Metadata = {
 
 interface MenuRecipePageProps {
   params: Promise<{
-    recipeId: string;
+    id: string;
   }>;
 }
 
-const MenuRecipePage = async ({ params }: MenuRecipePageProps) => {
-  const { recipeId } = await params;
+const MenuRecipePage = ({ params }: MenuRecipePageProps) => (
+  <RequireActiveSession>
+    <Suspense fallback={<p role="status">Memuat resep…</p>}>
+      <RecipeDetails params={params} />
+    </Suspense>
+  </RequireActiveSession>
+);
 
-  const recipe = getMenuRecipeById(recipeId);
-
-  if (!recipe) {
-    notFound();
-  }
-
-  return (
-    <RequireActiveSession>
-      <MenuRecipeDetail recipe={recipe} />
-    </RequireActiveSession>
-  );
-};
+async function RecipeDetails({ params }: MenuRecipePageProps) {
+  const { id } = await params;
+  return <MenuRecipeDetail recipeId={id} />;
+}
 
 export default MenuRecipePage;
