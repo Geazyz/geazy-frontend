@@ -1,3 +1,4 @@
+import { RequireActiveSession } from "@/features/auth/components/RequireSession";
 import Dashboard from "@/features/dashboard/container/Dashboard";
 import { Metadata } from "next";
 
@@ -7,7 +8,11 @@ export const metadata: Metadata = {
 };
 
 const page = () => {
-  return <Dashboard />;
+  return (
+    <RequireActiveSession>
+      <Dashboard />
+    </RequireActiveSession>
+  );
 };
 
 export default page;

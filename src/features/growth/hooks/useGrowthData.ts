@@ -1,34 +1,36 @@
 "use client";
 
 import { useMemo } from "react";
-import { useDashboardData } from "@/shared/store/dashboard.store";
-import { useGrowthStore } from "@/features/growth/store/growth.store";
+import { useDashboardChild } from "@/features/dashboard/container/DashboardChildProvider";
+import { useGrowthRecordsQuery } from "@/shared/repository/growth/query";
+import type { GrowthMeasurement } from "@/features/growth/types/type";
 
 export const useGrowthData = () => {
-  const { selectedChild, selectedChildId } = useDashboardData();
-  const measurements = useGrowthStore((state) => state.measurements);
-  const addMeasurement = useGrowthStore((state) => state.addMeasurement);
-  const removeMeasurement = useGrowthStore((state) => state.removeMeasurement);
-
-  const childMeasurements = useMemo(
+  const selection = useDashboardChild();
+  const selectedChild = selection?.selectedChild;
+  const records = useGrowthRecordsQuery(selectedChild?.id ?? "");
+  const measurements = useMemo<GrowthMeasurement[]>(
     () =>
-      measurements
-        .filter((measurement) => measurement.childId === selectedChildId)
-        .sort((a, b) => b.measuredAt.localeCompare(a.measuredAt)),
-    [measurements, selectedChildId],
+      (records.data ?? [])
+        .map((record) => ({
+          id: record.id,
+          measuredAt: record.measured_at.slice(0, 10),
+          weightKg: record.weight_kg,
+          lengthCm: record.height_cm,
+          summary: record.summary_sentence,
+        }))
+        .sort((first, second) =>
+          second.measuredAt.localeCompare(first.measuredAt),
+        ),
+    [records.data],
   );
 
-  const latestMeasurement = childMeasurements[0] ?? null;
-
-  const previousMeasurement = childMeasurements[1] ?? null;
-
   return {
+    profiles: selection?.children,
     selectedChild,
-    selectedChildId,
-    measurements: childMeasurements,
-    latestMeasurement,
-    previousMeasurement,
-    addMeasurement,
-    removeMeasurement,
+    records,
+    measurements,
+    latestMeasurement: measurements[0] ?? null,
+    previousMeasurement: measurements[1] ?? null,
   };
 };

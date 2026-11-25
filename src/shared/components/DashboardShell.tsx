@@ -1,10 +1,15 @@
 "use client";
 
 import type { ReactNode, CSSProperties } from "react";
+import { usePathname } from "next/navigation";
+import DashboardChildProvider from "@/features/dashboard/container/DashboardChildProvider";
 import { SidebarInset, SidebarProvider } from "@/shared/components/ui/sidebar";
+
 import DashboardSidebar from "@/shared/components/DashboardSidebar";
 import DashboardTopbar from "@/shared/components/DashboardTopbar";
 import DashboardMobileNav from "@/shared/components/DashboardMobileNav";
+
+import { useSidebarState } from "@/shared/hooks/useSidebarState";
 
 interface DashboardShellProps {
   children: ReactNode;
@@ -12,9 +17,13 @@ interface DashboardShellProps {
 }
 
 const DashboardShell = ({ children, defaultOpen }: DashboardShellProps) => {
-  return (
+  const { open, setOpen } = useSidebarState(defaultOpen);
+  const pathname = usePathname();
+
+  const shell = (
     <SidebarProvider
-      defaultOpen={defaultOpen}
+      open={open}
+      onOpenChange={setOpen}
       style={
         {
           "--sidebar-width": "17rem",
@@ -40,6 +49,21 @@ const DashboardShell = ({ children, defaultOpen }: DashboardShellProps) => {
         <DashboardMobileNav />
       </SidebarInset>
     </SidebarProvider>
+  );
+
+  return (
+    <DashboardChildProvider
+      enabled={
+        pathname === "/dashboard" ||
+        pathname === "/nutrilog" ||
+        pathname === "/menu" ||
+        pathname.startsWith("/menu/") ||
+        pathname === "/profile" ||
+        pathname === "/growth"
+      }
+    >
+      {shell}
+    </DashboardChildProvider>
   );
 };
 

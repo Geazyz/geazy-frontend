@@ -2,13 +2,13 @@ import { z } from "zod";
 import { getLocalDateString } from "@/features/profile/utils/profile.utils";
 
 export const childProfileSchema = z.object({
-  name: z
+  nickname: z
     .string()
     .trim()
-    .min(2, "Nama minimal 2 karakter")
-    .max(50, "Nama maksimal 50 karakter"),
+    .min(1, "Nama anak wajib diisi")
+    .max(60, "Nama maksimal 60 karakter"),
 
-  birthDate: z.iso
+  birth_date: z.iso
     .date({ error: "Tanggal lahir tidak valid" })
     .refine(
       (date) => date <= getLocalDateString(),
@@ -19,11 +19,7 @@ export const childProfileSchema = z.object({
     error: "Pilih jenis kelamin",
   }),
 
-  feedingType: z.enum(["breastmilk", "formula", "mixed", "other"], {
-    error: "Pilih status pemberian ASI/susu",
-  }),
-
-  allergies: z.string().max(300, "Daftar alergi maksimal 300 karakter"),
+  is_breastfeeding: z.boolean(),
 });
 
 export type ChildProfileFormData = z.infer<typeof childProfileSchema>;

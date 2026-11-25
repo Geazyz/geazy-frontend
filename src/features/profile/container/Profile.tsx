@@ -5,76 +5,61 @@ import { Baby, HeartHandshake, Plus, UsersRound } from "lucide-react";
 import ChildProfileCard from "@/features/profile/components/ChildProfileCard";
 import ChildProfileForm from "@/features/profile/components/ChildProfileForm";
 import ProfileAccountCard from "@/features/profile/components/ProfileAccountCard";
+import { useDashboardChild } from "@/features/dashboard/container/DashboardChildProvider";
+import { useMeQuery } from "@/shared/repository/auth/query";
+import type { SaveChildProfileDTO } from "@/shared/repository/profile/dto";
 import {
-  useDashboardData,
-  useDashboardStore,
-} from "@/shared/store/dashboard.store";
-import { useGrowthStore } from "@/features/growth/store/growth.store";
-import { useNutrilogStore } from "@/features/nutrilog/store/nutrilog.store";
-import { useMenuStore } from "@/features/menu/store/menu.store";
-import type { ChildProfileInput } from "@/features/profile/types/type";
-
-const omitChildData = (record: Record<string, string[]>, childId: string) => {
-  return Object.fromEntries(
-    Object.entries(record).filter(([id]) => id !== childId),
-  );
-};
+  useSaveChildProfileMutation,
+  useDeleteChildProfileMutation,
+} from "@/shared/repository/profile/query";
 
 const Profile = () => {
-  const [formMode, setFormMode] = useState<"new" | string | null>(null);
+  const [formMode, setFormMode] = useState<string | null>(null);
+  const selection = useDashboardChild();
+  const user = useMeQuery().data?.user;
+  const save = useSaveChildProfileMutation();
+  const remove = useDeleteChildProfileMutation();
+  const profiles = selection?.children;
+  const childrenList = profiles?.data ?? [];
+  const selectedChildId = selection?.selectedChild?.id;
+  const busy = save.isPending || remove.isPending;
 
-  const { childrenList, selectedChildId, setSelectedChildId } =
-    useDashboardData();
-
-  const addChild = useDashboardStore((state) => state.addChild);
-
-  const updateChild = useDashboardStore((state) => state.updateChild);
-
-  const removeChild = useDashboardStore((state) => state.removeChild);
+  const openForm = (mode: string | null) => {
+    save.reset();
+    setFormMode(mode);
+  };
 
   const editingChild =
     formMode && formMode !== "new"
       ? (childrenList.find((child) => child.id === formMode) ?? null)
       : null;
 
-  const handleSave = (data: ChildProfileInput) => {
-    if (formMode === "new") {
-      addChild(data);
-    } else if (formMode) {
-      updateChild(formMode, data);
-    }
-
-    setFormMode(null);
+  const handleSave = (data: SaveChildProfileDTO) => {
+    if (!formMode || busy) return;
+    save.mutate(
+      { id: formMode === "new" ? undefined : formMode, data },
+      {
+        onSuccess: (child) => {
+          if (formMode === "new" && child) selection?.selectChild(child.id);
+          setFormMode(null);
+        },
+      },
+    );
   };
 
   const handleDelete = (id: string, name: string) => {
+    if (busy) return;
     const confirmed = window.confirm(
-      `Hapus profil ${name} beserta seluruh data pengukuran dan pencatatan makanannya? Tindakan ini tidak bisa dibatalkan.`,
+      `Hapus profil ${name}? Tindakan ini tidak bisa dibatalkan.`,
     );
 
     if (!confirmed) return;
 
-    useGrowthStore.setState((state) => ({
-      measurements: state.measurements.filter(
-        (measurement) => measurement.childId !== id,
-      ),
-    }));
-
-    useNutrilogStore.setState((state) => ({
-      entries: state.entries.filter((entry) => entry.childId !== id),
-    }));
-
-    useMenuStore.setState((state) => ({
-      pantryByChild: omitChildData(state.pantryByChild, id),
-      excludedByChild: omitChildData(state.excludedByChild, id),
-      favoritesByChild: omitChildData(state.favoritesByChild, id),
-    }));
-
-    removeChild(id);
-
-    if (formMode === id) {
-      setFormMode(null);
-    }
+    remove.mutate(id, {
+      onSuccess: () => {
+        if (formMode === id) setFormMode(null);
+      },
+    });
   };
 
   return (
@@ -120,7 +105,9 @@ const Profile = () => {
 
             <span className="mt-5 inline-flex items-center gap-2 rounded-xl bg-white/70 px-4 py-2.5 text-xs font-semibold text-[#416C4C]">
               <Baby className="size-4" />
-              {childrenList.length} profil anak
+              {profiles?.data
+                ? `${childrenList.length} profil anak`
+                : "Profil anak"}
             </span>
           </div>
 
@@ -130,7 +117,7 @@ const Profile = () => {
         </div>
       </section>
 
-      <ProfileAccountCard />
+      {user && <ProfileAccountCard user={user} />}
 
       <section className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -142,13 +129,14 @@ const Profile = () => {
             </div>
 
             <p className="mt-1 text-xs text-[#829580]">
-              Pilih profil aktif untuk digunakan di seluruh fitur Geazy.
+              Pilih profil aktif untuk ditampilkan di dashboard.
             </p>
           </div>
 
           <button
             type="button"
-            onClick={() => setFormMode(formMode === "new" ? null : "new")}
+            disabled={busy}
+            onClick={() => openForm(formMode === "new" ? null : "new")}
             className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#285C46] bg-[#F5D8A6] px-4 text-sm font-semibold text-[#285C46] transition-colors hover:bg-[#EDCC94]"
           >
             <Plus className="size-4" />
@@ -156,61 +144,79 @@ const Profile = () => {
           </button>
         </div>
 
-        {formMode && (
+        {(formMode === "new" || editingChild) && (
           <ChildProfileForm
             key={formMode}
             initialChild={editingChild}
             onSave={handleSave}
-            onCancel={() => setFormMode(null)}
+            onCancel={() => openForm(null)}
+            busy={busy}
+            error={
+              save.isError
+                ? "Gagal menyimpan profil. Silakan coba lagi."
+                : undefined
+            }
           />
         )}
 
-        {childrenList.length === 0 ? (
-          <div className="flex min-h-72 flex-col items-center justify-center rounded-[24px] border border-[#E6ECE2] bg-white p-8 text-center">
-            <div className="mb-5 flex size-18 items-center justify-center rounded-2xl bg-[#E0ECD6]">
-              <Baby className="size-9 text-[#285C46]" />
-            </div>
-
-            <h3 className="text-lg font-bold text-[#285C46]">
-              Belum Ada Profil Anak
-            </h3>
-
-            <p className="mt-2 max-w-sm text-sm leading-7 text-[#789174]">
-              Tambahkan profil anak pertama agar kamu dapat menggunakan
-              G-Growth, G-NutriLog, dan G-Menu.
-            </p>
-
+        {remove.isError && (
+          <p role="alert">Gagal menghapus profil. Silakan coba lagi.</p>
+        )}
+        {profiles?.isError && (
+          <div>
+            <p role="alert">Gagal memuat profil anak.</p>
             <button
               type="button"
-              onClick={() => setFormMode("new")}
-              className="mt-6 inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-[#285C46] bg-[#F5D8A6] px-5 text-sm font-semibold text-[#285C46]"
+              className="text-primary underline"
+              onClick={() => void profiles.refetch()}
             >
-              <Plus className="size-4" />
-              Tambah Profil Anak
+              Coba lagi
             </button>
           </div>
-        ) : (
-          <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-            {childrenList.map((child) => (
-              <ChildProfileCard
-                key={child.id}
-                child={child}
-                isActive={child.id === selectedChildId}
-                onSelect={() => setSelectedChildId(child.id)}
-                onEdit={() => setFormMode(child.id)}
-                onDelete={() => handleDelete(child.id, child.name)}
-              />
-            ))}
-          </div>
         )}
-      </section>
+        {profiles?.isPending && <p role="status">Memuat profil anak…</p>}
+        {profiles?.data &&
+          (childrenList.length === 0 ? (
+            <div className="flex min-h-72 flex-col items-center justify-center rounded-[24px] border border-[#E6ECE2] bg-white p-8 text-center">
+              <div className="mb-5 flex size-18 items-center justify-center rounded-2xl bg-[#E0ECD6]">
+                <Baby className="size-9 text-[#285C46]" />
+              </div>
 
-      <div className="rounded-[20px] border border-[#E3EAD9] bg-[#F0F5EB] p-4 text-xs leading-6 text-[#6E866A] sm:p-5">
-        Data pada halaman ini masih tersimpan dalam memori Zustand. Perubahan
-        belum disimpan ke backend dan akan kembali ke data contoh setelah
-        refresh. Informasi profil anak nantinya akan digunakan oleh fitur
-        pertumbuhan, nutrisi, serta rekomendasi menu.
-      </div>
+              <h3 className="text-lg font-bold text-[#285C46]">
+                Belum Ada Profil Anak
+              </h3>
+
+              <p className="mt-2 max-w-sm text-sm leading-7 text-[#789174]">
+                Tambahkan profil anak pertama untuk melihat ringkasannya di
+                dashboard.
+              </p>
+
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => openForm("new")}
+                className="mt-6 inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-[#285C46] bg-[#F5D8A6] px-5 text-sm font-semibold text-[#285C46]"
+              >
+                <Plus className="size-4" />
+                Tambah Profil Anak
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+              {childrenList.map((child) => (
+                <ChildProfileCard
+                  key={child.id}
+                  child={child}
+                  isActive={child.id === selectedChildId}
+                  busy={busy}
+                  onSelect={() => selection?.selectChild(child.id)}
+                  onEdit={() => openForm(child.id)}
+                  onDelete={() => handleDelete(child.id, child.nickname)}
+                />
+              ))}
+            </div>
+          ))}
+      </section>
     </div>
   );
 };

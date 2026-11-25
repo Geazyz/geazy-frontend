@@ -2,10 +2,12 @@
 
 import { useState } from "react";
 import { Check, Package, RotateCcw, ShieldAlert } from "lucide-react";
-import { foodCatalog } from "@/features/nutrilog/data/data";
-import { useMenuData } from "@/features/menu/hooks/useMenuData";
-
-const categories = [...new Set(foodCatalog.map((food) => food.category))];
+import { useMenuChild } from "@/features/menu/hooks/useMenuData";
+import { toggleItem } from "@/features/menu/store/menu.store";
+import {
+  useMenuIngredientsQuery,
+  useSavePantryMutation,
+} from "@/shared/repository/menu/query";
 
 const MenuIngredientSelector = () => {
   const [mode, setMode] = useState<"pantry" | "excluded">("pantry");
@@ -14,10 +16,18 @@ const MenuIngredientSelector = () => {
     selectedChildId,
     pantryIds,
     excludedIds,
-    togglePantryItem,
+    pantry,
     toggleExcludedItem,
-    clearPantry,
-  } = useMenuData();
+  } = useMenuChild();
+  const ingredients = useMenuIngredientsQuery();
+  const save = useSavePantryMutation();
+  const foods = ingredients.data ?? [];
+  const categories = [...new Set(foods.map((food) => food.category))];
+  const saveKeys = (keys: string[]) =>
+    save.mutate({ childId: selectedChildId, keys });
+  const disabled =
+    pantry.data === undefined || save.isPending || pantry.isFetching;
+  const savedKeys = pantry.data ?? [];
 
   const selectedIds = mode === "pantry" ? pantryIds : excludedIds;
 
@@ -68,6 +78,41 @@ const MenuIngredientSelector = () => {
         </button>
       </div>
 
+      {ingredients.isPending && <p role="status">Memuat bahan makanan…</p>}
+      {ingredients.isLoadingError && (
+        <p role="alert">
+          Gagal memuat bahan makanan.{" "}
+          <button
+            type="button"
+            className="underline"
+            onClick={() => void ingredients.refetch()}
+          >
+            Coba lagi
+          </button>
+        </p>
+      )}
+      {pantry.isPending && <p role="status">Memuat pilihan bahan tersimpan…</p>}
+      {pantry.isError && (
+        <p role="alert">
+          {pantry.isRefetchError
+            ? "Gagal memperbarui pilihan bahan tersimpan."
+            : "Gagal memuat pilihan bahan tersimpan."}{" "}
+          {pantry.error.message}{" "}
+          <button
+            type="button"
+            className="underline"
+            onClick={() => void pantry.refetch()}
+          >
+            Coba lagi
+          </button>
+        </p>
+      )}
+      {save.isPending && <p role="status">Menyimpan bahan tersedia…</p>}
+      {save.isError && <p role="alert">{save.error.message}</p>}
+      {ingredients.data && foods.length === 0 && (
+        <p>Belum ada bahan makanan.</p>
+      )}
+
       <div className="space-y-5">
         {categories.map((category) => (
           <div key={category}>
@@ -76,25 +121,31 @@ const MenuIngredientSelector = () => {
             </h3>
 
             <div className="flex flex-wrap gap-2">
-              {foodCatalog
+              {foods
                 .filter((food) => food.category === category)
                 .map((food) => {
-                  const active = selectedIds.includes(food.id);
+                  const active = selectedIds.includes(food.ingredient_key);
 
-                  const disabled =
-                    mode === "pantry" && excludedIds.includes(food.id);
+                  const foodDisabled =
+                    mode === "pantry" &&
+                    (disabled ||
+                      excludedIds.includes(food.ingredient_key) ||
+                      (!active && savedKeys.length >= 100));
 
                   return (
                     <button
-                      key={food.id}
+                      key={food.ingredient_key}
                       type="button"
-                      disabled={disabled}
+                      disabled={foodDisabled}
                       aria-pressed={active}
                       onClick={() => {
                         if (mode === "pantry") {
-                          togglePantryItem(selectedChildId, food.id);
+                          saveKeys(toggleItem(savedKeys, food.ingredient_key));
                         } else {
-                          toggleExcludedItem(selectedChildId, food.id);
+                          toggleExcludedItem(
+                            selectedChildId,
+                            food.ingredient_key,
+                          );
                         }
                       }}
                       className={`inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-xs font-medium transition-all disabled:cursor-not-allowed disabled:opacity-40 ${
@@ -107,7 +158,7 @@ const MenuIngredientSelector = () => {
                     >
                       {active && <Check className="size-3.5" />}
 
-                      {food.name}
+                      {food.display_name}
                     </button>
                   );
                 })}
@@ -123,10 +174,11 @@ const MenuIngredientSelector = () => {
             : `${excludedIds.length} bahan dihindari`}
         </p>
 
-        {mode === "pantry" && pantryIds.length > 0 && (
+        {mode === "pantry" && savedKeys.length > 0 && (
           <button
             type="button"
-            onClick={() => clearPantry(selectedChildId)}
+            disabled={disabled}
+            onClick={() => saveKeys([])}
             className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-[#5D8153] hover:underline"
           >
             <RotateCcw className="size-3.5" />

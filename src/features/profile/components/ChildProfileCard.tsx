@@ -6,18 +6,18 @@ import {
   CheckCircle2,
   Heart,
   Pencil,
-  ShieldAlert,
   Trash2,
 } from "lucide-react";
-import type { DashboardChild } from "@/shared/types/type";
+import type { ChildProfileDTO } from "@/shared/repository/profile/dto";
 import {
-  feedingLabels,
+  genderLabels,
   formatProfileDate,
 } from "@/features/profile/utils/profile.utils";
 
 interface ChildProfileCardProps {
-  child: DashboardChild;
+  child: ChildProfileDTO;
   isActive: boolean;
+  busy: boolean;
   onSelect: () => void;
   onEdit: () => void;
   onDelete: () => void;
@@ -26,6 +26,7 @@ interface ChildProfileCardProps {
 const ChildProfileCard = ({
   child,
   isActive,
+  busy,
   onSelect,
   onEdit,
   onDelete,
@@ -50,7 +51,7 @@ const ChildProfileCard = ({
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="truncate text-lg font-bold text-[#285C46]">
-              {child.name}
+              {child.nickname}
             </h3>
 
             {isActive && (
@@ -62,7 +63,7 @@ const ChildProfileCard = ({
           </div>
 
           <p className="mt-1 text-xs text-[#789174]">
-            {child.ageLabel} · {child.genderLabel}
+            {child.age_months} bulan · {genderLabels[child.gender]}
           </p>
         </div>
       </div>
@@ -76,7 +77,7 @@ const ChildProfileCard = ({
               <p className="text-xs text-[#8A9B88]">Tanggal Lahir</p>
 
               <p className="mt-1 text-sm font-semibold text-[#285C46]">
-                {formatProfileDate(child.birthDate ?? "")}
+                {formatProfileDate(child.birth_date.slice(0, 10))}
               </p>
             </div>
           </div>
@@ -85,42 +86,15 @@ const ChildProfileCard = ({
             <Heart className="mt-0.5 size-4 shrink-0 text-[#7A9872]" />
 
             <div>
-              <p className="text-xs text-[#8A9B88]">ASI / Susu</p>
+              <p className="text-xs text-[#8A9B88]">Status ASI</p>
 
               <p className="mt-1 text-sm font-semibold text-[#285C46]">
-                {child.feedingType
-                  ? feedingLabels[child.feedingType]
-                  : "Belum dilengkapi"}
+                {child.is_breastfeeding
+                  ? "Masih mendapat ASI"
+                  : "Tidak mendapat ASI"}
               </p>
             </div>
           </div>
-        </div>
-
-        <div className="border-t border-[#EDF1E8] pt-4">
-          <div className="mb-2 flex items-center gap-2">
-            <ShieldAlert className="size-4 text-[#A87D53]" />
-
-            <p className="text-xs font-semibold text-[#789174]">
-              Riwayat Reaksi Alergi yang Dicatat
-            </p>
-          </div>
-
-          {child.allergies?.length ? (
-            <div className="flex flex-wrap gap-2">
-              {child.allergies.map((allergy) => (
-                <span
-                  key={allergy}
-                  className="rounded-full bg-[#FFF0E3] px-3 py-1.5 text-xs font-medium text-[#986F49]"
-                >
-                  {allergy}
-                </span>
-              ))}
-            </div>
-          ) : (
-            <p className="text-xs text-[#8A9B88]">
-              Belum ada bahan yang dicatat.
-            </p>
-          )}
         </div>
 
         <div className="flex flex-wrap gap-2 border-t border-[#EDF1E8] pt-4">
@@ -128,6 +102,7 @@ const ChildProfileCard = ({
             <button
               type="button"
               onClick={onSelect}
+              disabled={busy}
               className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl bg-[#E0ECD6] px-4 text-xs font-semibold text-[#285C46] hover:bg-[#D2E5C8]"
             >
               <CheckCircle2 className="size-4" />
@@ -138,6 +113,7 @@ const ChildProfileCard = ({
           <button
             type="button"
             onClick={onEdit}
+            disabled={busy}
             className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl border border-[#DCE8D5] bg-white px-4 text-xs font-semibold text-[#285C46] hover:bg-[#F0F5EC]"
           >
             <Pencil className="size-4" />
@@ -147,6 +123,7 @@ const ChildProfileCard = ({
           <button
             type="button"
             onClick={onDelete}
+            disabled={busy}
             className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl border border-[#F1DAD5] bg-white px-4 text-xs font-semibold text-[#B2685E] hover:bg-[#FFF1EE]"
           >
             <Trash2 className="size-4" />

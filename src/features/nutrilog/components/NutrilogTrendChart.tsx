@@ -110,8 +110,8 @@ const NutrilogTrendChart = ({ data }: NutrilogTrendChartProps) => {
       )}
 
       <p className="mt-4 text-xs leading-5 text-[#899A85]">
-        Nilai nol berarti tidak ada energi yang tercatat pada tanggal tersebut,
-        bukan berarti anak tidak makan.
+        Grafik memakai hingga 30 catatan terbaru. Tanggal dengan riwayat yang
+        belum lengkap ditampilkan tanpa nilai.
       </p>
     </section>
   );

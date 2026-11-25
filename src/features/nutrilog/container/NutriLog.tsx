@@ -9,7 +9,6 @@ import {
   Info,
   NotebookPen,
   Plus,
-  X,
 } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
 import ChildSwitcher from "@/shared/components/ChildSwitcher";
@@ -17,24 +16,31 @@ import NutrilogSummary from "@/features/nutrilog/components/NutrilogSummary";
 import NutrilogTrendChart from "@/features/nutrilog/components/NutrilogTrendChart";
 import NutrilogMealHistory from "@/features/nutrilog/components/NutrilogMealHistory";
 import FoodEntryForm from "@/features/nutrilog/components/FoodEntryForm";
-import { useNutrilogData } from "@/features/nutrilog/hooks/useNutrilogData";
+import { useDashboardChild } from "@/features/dashboard/container/DashboardChildProvider";
+import {
+  useDailySummaryQuery,
+  useFoodHistoryQuery,
+} from "@/shared/repository/nutrilog/query";
+import type { FoodLogDTO } from "@/shared/repository/nutrilog/dto";
+import type { ChildProfileDTO } from "@/shared/repository/profile/dto";
+import { getLoggedEnergyTrend } from "@/features/nutrilog/utils/api-nutrilog";
+import { toast } from "@/shared/components/ui/toast";
 import {
   formatNutrilogDate,
   getLocalDateString,
 } from "@/features/nutrilog/utils/nutrilog.utils";
 
 const NutriLog = () => {
-  const [isFormOpen, setIsFormOpen] = useState(false);
+  const selection = useDashboardChild();
+  const selectedChild = selection?.selectedChild;
+  const profiles = selection?.children;
 
-  const {
-    selectedChild,
-    selectedDate,
-    setSelectedDate,
-    dailyEntries,
-    dailyTotals,
-    trend,
-    removeEntry,
-  } = useNutrilogData();
+  if (profiles?.isPending) return <p role="status">Memuat profil anak…</p>;
+  if (profiles?.isError && !profiles.data) {
+    return (
+      <LoadError message="Gagal memuat profil anak." retry={profiles.refetch} />
+    );
+  }
 
   if (!selectedChild) {
     return (
@@ -63,6 +69,21 @@ const NutriLog = () => {
     );
   }
 
+  return <ChildNutrilog key={selectedChild.id} child={selectedChild} />;
+};
+
+function ChildNutrilog({ child }: { child: ChildProfileDTO }) {
+  const [selectedDate, setSelectedDate] = useState(getLocalDateString);
+  const [form, setForm] = useState<FoodLogDTO | "new" | null>(null);
+  const summary = useDailySummaryQuery(child.id, selectedDate);
+  const history = useFoodHistoryQuery(child.id);
+  const dailyEntries = summary.data?.logs ?? [];
+  const trend = getLoggedEnergyTrend(
+    history.data ?? [],
+    summary.data ? dailyEntries : undefined,
+    selectedDate,
+  );
+
   return (
     <div className="space-y-6 pb-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
@@ -77,7 +98,7 @@ const NutriLog = () => {
           </h2>
 
           <p className="mt-2 text-sm leading-6 text-[#789174]">
-            Pantau makanan dan asupan nutrisi {selectedChild.name} setiap hari.
+            Pantau makanan dan asupan nutrisi {child.nickname} setiap hari.
           </p>
         </div>
 
@@ -88,21 +109,12 @@ const NutriLog = () => {
 
           <Button
             type="button"
-            onClick={() => setIsFormOpen((open) => !open)}
-            disabled={!selectedDate}
+            onClick={() => setForm("new")}
+            disabled={!selectedDate || form !== null}
             className="h-11 cursor-pointer gap-2 rounded-xl border border-[#285C46] bg-[#F5D8A6] px-4 font-semibold text-[#285C46] hover:bg-[#EDCC94]"
           >
-            {isFormOpen ? (
-              <>
-                <X className="size-4" />
-                Tutup Form
-              </>
-            ) : (
-              <>
-                <Plus className="size-4" />
-                Catat Makanan
-              </>
-            )}
+            <Plus className="size-4" />
+            Catat Makanan
           </Button>
         </div>
       </div>
@@ -126,31 +138,59 @@ const NutriLog = () => {
             type="date"
             value={selectedDate}
             max={getLocalDateString()}
+            disabled={form !== null}
             onChange={(event) => setSelectedDate(event.target.value)}
             className="h-11 min-w-0 flex-1 cursor-pointer bg-transparent text-sm text-[#285C46] outline-none"
           />
         </label>
       </div>
 
-      <NutrilogSummary entries={dailyEntries} totals={dailyTotals} />
+      {selectedDate && summary.isPending && (
+        <p role="status">Memuat ringkasan harian…</p>
+      )}
+      {summary.isError && (
+        <LoadError
+          message="Gagal memuat ringkasan harian."
+          retry={summary.refetch}
+        />
+      )}
+      {summary.data && <NutrilogSummary summary={summary.data} />}
 
-      {isFormOpen && selectedDate && (
+      {form && selectedDate && (
         <FoodEntryForm
-          key={`${selectedChild.id}-${selectedDate}`}
-          childId={selectedChild.id}
-          childName={selectedChild.name}
-          defaultDate={selectedDate}
-          onSaved={(date) => {
-            setSelectedDate(date);
-            setIsFormOpen(false);
+          key={form === "new" ? form : form.id}
+          childId={child.id}
+          childName={child.nickname}
+          date={selectedDate}
+          entry={form === "new" ? undefined : form}
+          onSaved={() => {
+            setForm(null);
+            toast.add({
+              title: "Catatan makanan berhasil disimpan",
+              type: "success",
+            });
           }}
-          onCancel={() => setIsFormOpen(false)}
+          onCancel={() => setForm(null)}
         />
       )}
 
-      <NutrilogTrendChart data={trend} />
+      {history.isPending && <p role="status">Memuat tren asupan…</p>}
+      {history.isError && (
+        <LoadError
+          message="Gagal memuat riwayat terbaru."
+          retry={history.refetch}
+        />
+      )}
+      {history.data && selectedDate && <NutrilogTrendChart data={trend} />}
 
-      <NutrilogMealHistory entries={dailyEntries} onDelete={removeEntry} />
+      {summary.data && (
+        <NutrilogMealHistory
+          childId={child.id}
+          entries={dailyEntries}
+          formOpen={form !== null}
+          onEdit={setForm}
+        />
+      )}
 
       <div className="flex items-start gap-3 rounded-[20px] border border-[#E3EAD9] bg-[#F0F5EB] p-4 sm:p-5">
         <Info className="mt-0.5 size-5 shrink-0 text-[#5D8153]" />
@@ -167,9 +207,9 @@ const NutriLog = () => {
           </p>
 
           <p className="text-xs leading-6 text-[#6E866A] sm:text-sm">
-            Perhitungan saat ini menggunakan katalog nutrisi contoh. Asupan ASI,
-            susu, makanan di luar catatan, dan variasi pengolahan belum
-            diperhitungkan. Angka yang tampil bukan diagnosis kekurangan gizi.
+            Perhitungan menggunakan data komposisi pangan TKPI dan porsi yang
+            dikonfirmasi. Ringkasan mencakup makanan yang dicatat pada tanggal
+            terpilih.
           </p>
 
           <p className="text-xs leading-6 text-[#6E866A] sm:text-sm">
@@ -180,6 +220,25 @@ const NutriLog = () => {
       </div>
     </div>
   );
-};
+}
+
+function LoadError({
+  message,
+  retry,
+}: {
+  message: string;
+  retry: () => unknown;
+}) {
+  return (
+    <div className="space-y-2">
+      <p role="alert" className="text-destructive text-sm">
+        {message}
+      </p>
+      <Button type="button" variant="outline" onClick={() => void retry()}>
+        Coba lagi
+      </Button>
+    </div>
+  );
+}
 
 export default NutriLog;

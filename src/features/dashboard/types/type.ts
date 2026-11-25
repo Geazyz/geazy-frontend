@@ -3,7 +3,14 @@ import { Beef, Droplets, Flame, LucideIcon } from "lucide-react";
 import { MenuArtwork } from "@/features/menu/types/type";
 
 export interface NutritionStatsProps {
-  totals: NutritionTotals;
+  totals: Pick<NutritionTotals, "energyKcal" | "proteinG" | "ironMg">;
+}
+
+export interface DashboardMeasurement {
+  id: string;
+  measuredAt: string;
+  weightKg: number;
+  lengthCm: number;
 }
 
 export interface NutritionEntryCountProps {

@@ -1,3 +1,4 @@
+import { RequireActiveSession } from "@/features/auth/components/RequireSession";
 import type { Metadata } from "next";
 import Growth from "@/features/growth/container/Growth";
 
@@ -8,7 +9,11 @@ export const metadata: Metadata = {
 };
 
 const Page = () => {
-  return <Growth />;
+  return (
+    <RequireActiveSession>
+      <Growth />
+    </RequireActiveSession>
+  );
 };
 
 export default Page;

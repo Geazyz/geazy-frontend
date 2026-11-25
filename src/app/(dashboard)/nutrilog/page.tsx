@@ -1,3 +1,4 @@
+import { RequireActiveSession } from "@/features/auth/components/RequireSession";
 import type { Metadata } from "next";
 
 import NutriLog from "@/features/nutrilog/container/NutriLog";
@@ -9,7 +10,11 @@ export const metadata: Metadata = {
 };
 
 const Page = () => {
-  return <NutriLog />;
+  return (
+    <RequireActiveSession>
+      <NutriLog />
+    </RequireActiveSession>
+  );
 };
 
 export default Page;

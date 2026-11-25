@@ -2,23 +2,15 @@
 
 import Link from "next/link";
 import { ArrowRight, CookingPot } from "lucide-react";
-import { useMenuData } from "@/features/menu/hooks/useMenuData";
-import MenuRecipeCard from "@/features/menu/components/MenuRecipeCard";
+import { RecipeArtwork } from "@/features/menu/components/MenuRecipeCard";
+import { formatNutritionNumber } from "@/features/nutrilog/utils/nutrilog.utils";
+import type { DashboardRecipeDTO } from "@/shared/repository/dashboard/dto";
 
-const MenuRecommendations = () => {
-  const {
-    selectedChild,
-    selectedChildId,
-    pantryIds,
-    favoriteIds,
-    allRecommendations,
-    toggleFavorite,
-  } = useMenuData();
-
-  if (!selectedChild) return null;
-
-  const recommendations = allRecommendations.slice(0, 3);
-
+const MenuRecommendations = ({
+  recommendations,
+}: {
+  recommendations: DashboardRecipeDTO[];
+}) => {
   return (
     <section className="rounded-[24px] border border-[#E8EDE4] bg-white p-5 shadow-[0_3px_12px_rgba(30,70,45,0.03)] sm:p-6">
       <div className="mb-5 flex items-start justify-between gap-3">
@@ -43,16 +35,29 @@ const MenuRecommendations = () => {
 
       {recommendations.length > 0 ? (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {recommendations.map((item) => (
-            <MenuRecipeCard
-              key={item.recipe.id}
-              item={item}
-              isFavorite={favoriteIds.includes(item.recipe.id)}
-              hasPantrySelection={pantryIds.length > 0}
-              onToggleFavorite={(recipeId) =>
-                toggleFavorite(selectedChildId, recipeId)
-              }
-            />
+          {recommendations.slice(0, 3).map((recipe) => (
+            <article
+              key={recipe.recipe_id}
+              className="overflow-hidden rounded-[24px] border border-[#E6ECE2] bg-white"
+            >
+              <RecipeArtwork
+                artwork={recipe.meal_type === "snack" ? "banana" : "soup"}
+                className="h-44"
+              />
+              <div className="space-y-2 p-5">
+                <h4 className="text-primary text-lg font-bold">
+                  {recipe.title}
+                </h4>
+                <p className="text-sm text-[#5D8153]">
+                  {recipe.meal_type === "snack" ? "Camilan" : "Menu Utama"}
+                  {recipe.texture && ` · ${recipe.texture}`}
+                </p>
+                <p className="text-sm text-[#987346]">
+                  {formatNutritionNumber(recipe.base_nutrients.energy_kcal)}{" "}
+                  kkal
+                </p>
+              </div>
+            </article>
           ))}
         </div>
       ) : (

@@ -1,28 +1,69 @@
 "use client";
 
-import { CalendarDays, ClipboardList, Trash2 } from "lucide-react";
+import { CalendarDays, ClipboardList, Pencil, Trash2 } from "lucide-react";
 import { toast } from "@/shared/components/ui/toast";
 import { useGrowthData } from "@/features/growth/hooks/useGrowthData";
+import type { GrowthMeasurement } from "@/features/growth/types/type";
+import { useDeleteGrowthRecordMutation } from "@/shared/repository/growth/query";
 import {
   formatGrowthDate,
   formatGrowthNumber,
 } from "@/features/growth/utils/growth.utils";
 
-const GrowthHistory = () => {
-  const { measurements, removeMeasurement } = useGrowthData();
+const GrowthHistory = ({
+  onEdit,
+  editing,
+}: {
+  onEdit: (record: GrowthMeasurement) => void;
+  editing: boolean;
+}) => {
+  const { measurements, selectedChild, records } = useGrowthData();
+  const remove = useDeleteGrowthRecordMutation();
+  const disclaimer = records.data?.find(
+    (record) => record.disclaimer,
+  )?.disclaimer;
 
   const handleDelete = (id: string) => {
+    if (!selectedChild || remove.isPending || editing) return;
     const confirmed = window.confirm("Hapus catatan pengukuran ini?");
 
     if (!confirmed) return;
 
-    removeMeasurement(id);
+    remove.mutate(
+      { childId: selectedChild.id, recordId: id },
+      {
+        onSuccess: () =>
+          toast.add({ title: "Pengukuran berhasil dihapus", type: "success" }),
+      },
+    );
+  };
 
-    toast.add({
-      title: "Catatan Dihapus",
-      description: "Riwayat pengukuran berhasil dihapus.",
-      type: "success",
-    });
+  const actions = (measurement: GrowthMeasurement) => {
+    const date = formatGrowthDate(measurement.measuredAt);
+    const disabled = editing || remove.isPending;
+
+    return (
+      <div className="inline-flex gap-1">
+        <button
+          type="button"
+          aria-label={`Edit pengukuran ${date}`}
+          disabled={disabled}
+          onClick={() => onEdit(measurement)}
+          className="text-primary inline-flex size-8 items-center justify-center rounded-lg hover:bg-[#EDF4E7] disabled:opacity-50"
+        >
+          <Pencil className="size-4" />
+        </button>
+        <button
+          type="button"
+          aria-label={`Hapus pengukuran ${date}`}
+          disabled={disabled}
+          onClick={() => handleDelete(measurement.id)}
+          className="inline-flex size-8 items-center justify-center rounded-lg text-[#C57B6C] hover:bg-[#FBEDEA] disabled:opacity-50"
+        >
+          <Trash2 className="size-4" />
+        </button>
+      </div>
+    );
   };
 
   return (
@@ -46,6 +87,12 @@ const GrowthHistory = () => {
           {measurements.length} catatan
         </span>
       </div>
+
+      {remove.isError && (
+        <p role="alert" className="text-destructive px-5 pb-4 text-sm">
+          Gagal menghapus pengukuran. Silakan coba lagi.
+        </p>
+      )}
 
       {measurements.length === 0 ? (
         <div className="border-t border-[#EDF1EA] px-6 py-14 text-center">
@@ -72,14 +119,7 @@ const GrowthHistory = () => {
                     </h3>
                   </div>
 
-                  <button
-                    type="button"
-                    aria-label={`Hapus pengukuran ${formatGrowthDate(measurement.measuredAt)}`}
-                    onClick={() => handleDelete(measurement.id)}
-                    className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[#C57B6C] hover:bg-[#FBEDEA]"
-                  >
-                    <Trash2 className="size-4" />
-                  </button>
+                  {actions(measurement)}
                 </div>
 
                 <div className="mt-4 grid grid-cols-2 gap-3">
@@ -100,9 +140,9 @@ const GrowthHistory = () => {
                   </div>
                 </div>
 
-                {measurement.notes && (
+                {measurement.summary && (
                   <p className="mt-3 border-t border-[#E6ECE2] pt-3 text-xs leading-5 text-[#789174]">
-                    {measurement.notes}
+                    {measurement.summary}
                   </p>
                 )}
               </article>
@@ -119,7 +159,7 @@ const GrowthHistory = () => {
 
                   <th className="px-6 py-4 font-semibold">Panjang Badan</th>
 
-                  <th className="px-6 py-4 font-semibold">Catatan</th>
+                  <th className="px-6 py-4 font-semibold">Ringkasan</th>
 
                   <th className="px-6 py-4 text-right font-semibold">Aksi</th>
                 </tr>
@@ -143,19 +183,12 @@ const GrowthHistory = () => {
                       {formatGrowthNumber(measurement.lengthCm)} cm
                     </td>
 
-                    <td className="max-w-50 truncate px-6 py-4 text-[#829580]">
-                      {measurement.notes || "—"}
+                    <td className="px-6 py-4 text-[#829580]">
+                      {measurement.summary || "—"}
                     </td>
 
                     <td className="px-6 py-4 text-right">
-                      <button
-                        type="button"
-                        aria-label={`Hapus pengukuran ${formatGrowthDate(measurement.measuredAt)}`}
-                        onClick={() => handleDelete(measurement.id)}
-                        className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg text-[#C57B6C] transition-colors hover:bg-[#FBEDEA]"
-                      >
-                        <Trash2 className="size-4" />
-                      </button>
+                      {actions(measurement)}
                     </td>
                   </tr>
                 ))}
@@ -163,6 +196,11 @@ const GrowthHistory = () => {
             </table>
           </div>
         </>
+      )}
+      {disclaimer && (
+        <p className="border-t border-[#EDF1EA] px-5 py-4 text-xs text-[#6E866A]">
+          {disclaimer}
+        </p>
       )}
     </section>
   );
