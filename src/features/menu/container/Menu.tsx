@@ -50,10 +50,13 @@ const MenuPage = () => {
   const [onlyFavorites, setOnlyFavorites] = useState(false);
 
   const {
+    profiles,
     selectedChild,
     selectedChildId,
     ageMonths,
     pantryIds,
+    pantry,
+    query,
     favoriteIds,
     recommendations,
     allRecommendations,
@@ -67,6 +70,22 @@ const MenuPage = () => {
     onlyReady,
     onlyFavorites,
   });
+
+  if (profiles?.isPending) return <p role="status">Memuat profil anak…</p>;
+  if (profiles?.isError && !profiles.data) {
+    return (
+      <p role="alert">
+        Gagal memuat profil anak.{" "}
+        <button
+          type="button"
+          className="underline"
+          onClick={() => void profiles.refetch()}
+        >
+          Coba lagi
+        </button>
+      </p>
+    );
+  }
 
   if (!selectedChild) {
     return (
@@ -111,8 +130,8 @@ const MenuPage = () => {
           </h2>
 
           <p className="mt-2 text-sm leading-6 text-[#789174]">
-            Temukan inspirasi menu untuk {selectedChild.name} berdasarkan bahan
-            yang tersedia.
+            Temukan inspirasi menu untuk {selectedChild.nickname} berdasarkan
+            bahan yang tersedia.
           </p>
         </div>
 
@@ -200,9 +219,9 @@ const MenuPage = () => {
           </h3>
 
           <p className="mt-3 text-sm leading-7 text-[#789174]">
-            Profil {selectedChild.name} menunjukkan usia kurang dari enam bulan.
-            Konsultasikan kesiapan pemberian makanan pendamping dengan tenaga
-            kesehatan sebelum memulai.
+            Profil {selectedChild.nickname} menunjukkan usia kurang dari enam
+            bulan. Konsultasikan kesiapan pemberian makanan pendamping dengan
+            tenaga kesehatan sebelum memulai.
           </p>
         </section>
       ) : (
@@ -322,11 +341,11 @@ const MenuPage = () => {
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
                 <h2 className="text-xl font-bold text-[#285C46]">
-                  Rekomendasi untuk {selectedChild.name}
+                  Rekomendasi untuk {selectedChild.nickname}
                 </h2>
 
                 <p className="mt-1 text-xs text-[#829580]">
-                  Diurutkan berdasarkan bahan tersedia dan fokus yang dipilih.
+                  Cari dan filter hingga tiga rekomendasi yang diberikan Geazy.
                 </p>
               </div>
 
@@ -335,7 +354,24 @@ const MenuPage = () => {
               </span>
             </div>
 
-            {recommendations.length > 0 ? (
+            {pantry.isLoadingError ? (
+              <p role="alert">
+                Muat ulang bahan tersedia untuk melihat rekomendasi.
+              </p>
+            ) : pantry.isPending || query.isPending ? (
+              <p role="status">Memuat rekomendasi…</p>
+            ) : query.isError ? (
+              <p role="alert">
+                {query.error.message}{" "}
+                <button
+                  type="button"
+                  className="underline"
+                  onClick={() => void query.refetch()}
+                >
+                  Coba lagi
+                </button>
+              </p>
+            ) : recommendations.length > 0 ? (
               <div
                 aria-live="polite"
                 className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3"
@@ -388,7 +424,7 @@ const MenuPage = () => {
         G-Menu merupakan fitur inspirasi resep. Pastikan bahan telah
         diperkenalkan dengan tepat, tidak menimbulkan reaksi alergi, dimasak
         sempurna, dan memiliki tekstur yang sesuai dengan kemampuan makan anak.
-        Estimasi nutrisi masih menggunakan data contoh.
+        {query.data?.disclaimer}
       </div>
     </div>
   );
