@@ -4,7 +4,6 @@ import Link from "next/link";
 import {
   ArrowUpRight,
   Banana,
-  Clock3,
   CookingPot,
   Egg,
   Fish,
@@ -126,18 +125,9 @@ const MenuRecipeCard = ({
           <h3 className="text-primary text-lg font-bold tracking-tight">
             {recipe.title}
           </h3>
-
-          <p className="mt-2 line-clamp-2 min-h-10 text-xs leading-5 text-[#7C9077]">
-            {recipe.description}
-          </p>
         </div>
 
         <div className="flex flex-wrap gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F0F5EC] px-3 py-1.5 text-xs text-[#5D8153]">
-            <Clock3 className="size-3.5" />
-            {recipe.minutes} menit
-          </span>
-
           <span className="rounded-full bg-[#FFF3DF] px-3 py-1.5 text-xs text-[#987346]">
             ±{formatNutritionNumber(nutrition.energyKcal)} kkal
           </span>
@@ -179,7 +169,7 @@ const MenuRecipeCard = ({
         </div>
 
         <Link
-          href={`/menu/${recipe.id}`}
+          href={`/menu/${encodeURIComponent(recipe.id)}`}
           className="mt-5 flex h-11 items-center justify-between rounded-xl border border-[#285C46] bg-[#F5D8A6] px-4 text-sm font-semibold text-[#285C46] transition-colors hover:bg-[#EDCC94]"
         >
           Lihat Resep

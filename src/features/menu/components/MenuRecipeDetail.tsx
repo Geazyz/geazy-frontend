@@ -9,9 +9,7 @@ import {
   CalendarDays,
   Check,
   ChefHat,
-  Clock3,
   Heart,
-  Info,
   NotebookPen,
   ShieldAlert,
   Utensils,
@@ -23,34 +21,88 @@ import { Input } from "@/shared/components/ui/input";
 import { toast } from "@/shared/components/ui/toast";
 import ChildSwitcher from "@/shared/components/ChildSwitcher";
 import { RecipeArtwork } from "@/features/menu/components/MenuRecipeCard";
-import { useMenuData } from "@/features/menu/hooks/useMenuData";
-import { useNutrilogStore } from "@/features/nutrilog/store/nutrilog.store";
+import { useMenuChild } from "@/features/menu/hooks/useMenuData";
+import {
+  useLogRecipeMutation,
+  useRecipeQuery,
+} from "@/shared/repository/menu/query";
+import { mealTimes } from "@/shared/repository/nutrilog/dto";
+import { mealTimeLabels } from "@/features/nutrilog/utils/api-nutrilog";
+import type { RecipeDetailDTO } from "@/shared/repository/menu/dto";
+import { getMenuNutrition } from "@/features/menu/utils/menu.utils";
 import {
   menuLogSchema,
   type MenuLogFormData,
 } from "@/features/menu/schemas/menu.schema";
 
 import {
-  getRecipeAllergens,
-  getRecipeTexture,
-  getMenuRecipeNutrition,
-} from "@/features/menu/utils/menu.utils";
-
-import {
   formatNutritionNumber,
-  getFoodById,
-  getItemsNutrition,
   getLocalDateString,
-  mealLabels,
 } from "@/features/nutrilog/utils/nutrilog.utils";
 
-import type { MenuRecipe } from "@/features/menu/types/type";
+const MenuRecipeDetail = ({ recipeId }: { recipeId: string }) => {
+  const child = useMenuChild();
+  const { profiles } = child;
+  const query = useRecipeQuery(
+    recipeId,
+    child.selectedChildId,
+    profiles?.data !== undefined,
+  );
+  if (profiles?.isPending) return <p role="status">Memuat profil anak…</p>;
+  if (profiles?.isError && !profiles.data) {
+    return (
+      <p role="alert">
+        Gagal memuat profil anak.{" "}
+        <button
+          type="button"
+          className="underline"
+          onClick={() => void profiles.refetch()}
+        >
+          Coba lagi
+        </button>
+      </p>
+    );
+  }
+  if (query.isPending || query.isError || !query.data) {
+    return (
+      <section className="space-y-4 rounded-[24px] bg-white p-6">
+        <Link href="/menu" className="text-sm font-semibold text-[#5D8153]">
+          Kembali ke G-Menu
+        </Link>
+        {query.isPending ? (
+          <p role="status">Memuat resep…</p>
+        ) : (
+          <p role="alert">
+            {query.error?.message ?? "Detail resep tidak tersedia."}{" "}
+            <button
+              type="button"
+              className="underline"
+              onClick={() => void query.refetch()}
+            >
+              Coba lagi
+            </button>
+          </p>
+        )}
+      </section>
+    );
+  }
 
-interface MenuRecipeDetailProps {
-  recipe: MenuRecipe;
-}
+  return (
+    <RecipeContent
+      key={JSON.stringify([recipeId, child.selectedChildId])}
+      recipe={query.data}
+      child={child}
+    />
+  );
+};
 
-const MenuRecipeDetail = ({ recipe }: MenuRecipeDetailProps) => {
+const RecipeContent = ({
+  recipe,
+  child,
+}: {
+  recipe: RecipeDetailDTO;
+  child: ReturnType<typeof useMenuChild>;
+}) => {
   const [isLogOpen, setIsLogOpen] = useState(false);
   const [isLogged, setIsLogged] = useState(false);
 
@@ -62,9 +114,11 @@ const MenuRecipeDetail = ({ recipe }: MenuRecipeDetailProps) => {
     excludedIds,
     favoriteIds,
     toggleFavorite,
-  } = useMenuData();
+  } = child;
 
-  const addEntry = useNutrilogStore((state) => state.addEntry);
+  const log = useLogRecipeMutation();
+  const isSnack = recipe.meal_type === "snack";
+  const ingredients = recipe.ingredients ?? [];
 
   const {
     register,
@@ -77,9 +131,8 @@ const MenuRecipeDetail = ({ recipe }: MenuRecipeDetailProps) => {
     mode: "onTouched",
     defaultValues: {
       date: "",
-      mealType: recipe.category === "snack" ? "snack" : "lunch",
+      mealType: isSnack ? "snack" : "siang",
       consumedPercent: 100,
-      notes: "",
       reviewed: false,
     },
   });
@@ -95,62 +148,62 @@ const MenuRecipeDetail = ({ recipe }: MenuRecipeDetailProps) => {
 
   const percent = Math.min(100, Math.max(0, Number(consumedPercent) || 0));
 
-  const consumedItems = recipe.ingredients.map((ingredient) => ({
-    foodId: ingredient.foodId,
-    grams: Math.round(ingredient.grams * (percent / 100) * 10) / 10,
-  }));
-
-  const recipeNutrition = getMenuRecipeNutrition(recipe);
-
-  const consumedNutrition = getItemsNutrition(consumedItems);
-
-  const allergens = getRecipeAllergens(recipe);
-
-  const missingIngredients = recipe.ingredients.filter(
-    (ingredient) => !pantryIds.includes(ingredient.foodId),
+  const recipeNutrition = getMenuNutrition(recipe.base_nutrients);
+  const consumedNutrition = getMenuNutrition(
+    recipe.base_nutrients,
+    percent / 100,
   );
 
-  const excludedIngredients = recipe.ingredients.filter((ingredient) =>
-    excludedIds.includes(ingredient.foodId),
+  const missingIngredients = ingredients.filter(
+    (ingredient) => !pantryIds.includes(ingredient.ingredient_key),
   );
 
-  const isFavorite = favoriteIds.includes(recipe.id);
+  const excludedIngredients = ingredients.filter((ingredient) =>
+    excludedIds.includes(ingredient.ingredient_key),
+  );
+
+  const isFavorite = favoriteIds.includes(recipe.recipe_id);
 
   const isAgeUnknown = ageMonths === null;
 
-  const isTooYoung = ageMonths !== null && ageMonths < recipe.minAgeMonths;
+  const isTooYoung = ageMonths !== null && ageMonths < recipe.min_age_months;
+
+  const isTooOld =
+    ageMonths !== null &&
+    recipe.max_age_months > 0 &&
+    ageMonths > recipe.max_age_months;
 
   const cannotRecord =
     !selectedChild ||
     isAgeUnknown ||
     isTooYoung ||
+    isTooOld ||
     excludedIngredients.length > 0 ||
     isLogged;
 
-  const onSubmit: SubmitHandler<MenuLogFormData> = (data) => {
+  const onSubmit: SubmitHandler<MenuLogFormData> = async (data) => {
     if (cannotRecord || !selectedChildId) {
       return;
     }
 
-    const consumedPortions = recipe.ingredients.map((ingredient) => ({
-      foodId: ingredient.foodId,
-      grams:
-        Math.round(ingredient.grams * (data.consumedPercent / 100) * 10) / 10,
-    }));
-
-    addEntry({
-      childId: selectedChildId,
-      date: data.date,
-      mealType: data.mealType,
-      items: consumedPortions,
-      notes: [
-        `Resep G-Menu: ${recipe.title}`,
-        `Estimasi porsi dikonsumsi: ${data.consumedPercent}%`,
-        data.notes,
-      ]
-        .filter(Boolean)
-        .join(". "),
-    });
+    try {
+      await log.mutateAsync({
+        childId: selectedChildId,
+        recipeId: recipe.recipe_id,
+        data: {
+          logged_date: data.date,
+          meal_time: data.mealType,
+          portion: data.consumedPercent / 100,
+        },
+      });
+    } catch (error) {
+      toast.add({
+        title: "Gagal mencatat makanan",
+        description: error instanceof Error ? error.message : "Coba lagi.",
+        type: "error",
+      });
+      return;
+    }
 
     setIsLogged(true);
     setIsLogOpen(false);
@@ -202,36 +255,21 @@ const MenuRecipeDetail = ({ recipe }: MenuRecipeDetailProps) => {
       <section className="overflow-hidden rounded-[28px] border border-[#E6ECE2] bg-white">
         <div className="grid grid-cols-1 lg:grid-cols-2">
           <RecipeArtwork
-            artwork={recipe.artwork}
+            artwork={isSnack ? "banana" : "soup"}
             className="min-h-60 lg:min-h-90"
           />
 
           <div className="flex flex-col justify-center p-6 sm:p-8">
             <div className="mb-4 inline-flex w-fit items-center gap-2 rounded-full bg-[#E0ECD6] px-3 py-1.5 text-xs font-semibold text-[#4F7958]">
               <ChefHat className="size-4" />
-              {recipe.category === "snack"
-                ? "Camilan MPASI"
-                : "Menu Utama MPASI"}
+              {isSnack ? "Camilan MPASI" : "Menu Utama MPASI"}
             </div>
 
             <h1 className="text-3xl font-extrabold tracking-tight text-[#285C46] sm:text-4xl">
               {recipe.title}
             </h1>
 
-            <p className="mt-4 text-sm leading-7 text-[#71886D]">
-              {recipe.description}
-            </p>
-
             <div className="mt-6 flex flex-wrap gap-2">
-              <span className="inline-flex items-center gap-2 rounded-full bg-[#F0F5EC] px-3 py-2 text-xs font-semibold text-[#5D8153]">
-                <Clock3 className="size-4" />
-                {recipe.minutes} menit
-              </span>
-
-              <span className="rounded-full bg-[#FFF0D7] px-3 py-2 text-xs font-semibold text-[#987346]">
-                {recipe.servings} porsi contoh
-              </span>
-
               <span className="rounded-full bg-[#F0F5EC] px-3 py-2 text-xs font-semibold text-[#5D8153]">
                 ±{formatNutritionNumber(recipeNutrition.energyKcal)} kkal
               </span>
@@ -239,7 +277,7 @@ const MenuRecipeDetail = ({ recipe }: MenuRecipeDetailProps) => {
 
             <button
               type="button"
-              onClick={() => toggleFavorite(selectedChildId, recipe.id)}
+              onClick={() => toggleFavorite(selectedChildId, recipe.recipe_id)}
               aria-pressed={isFavorite}
               className="mt-6 inline-flex w-fit cursor-pointer items-center gap-2 text-sm font-semibold text-[#5D8153] hover:text-[#285C46]"
             >
@@ -255,7 +293,10 @@ const MenuRecipeDetail = ({ recipe }: MenuRecipeDetailProps) => {
         </div>
       </section>
 
-      {(isAgeUnknown || isTooYoung || excludedIngredients.length > 0) && (
+      {(isAgeUnknown ||
+        isTooYoung ||
+        isTooOld ||
+        excludedIngredients.length > 0) && (
         <div className="rounded-[20px] border border-[#E6D1B0] bg-[#FFF5E7] p-4">
           <div className="flex items-start gap-3">
             <ShieldAlert className="mt-0.5 size-5 shrink-0 text-[#A47A42]" />
@@ -272,10 +313,9 @@ const MenuRecipeDetail = ({ recipe }: MenuRecipeDetailProps) => {
                 </p>
               )}
 
-              {isTooYoung && (
+              {(isTooYoung || isTooOld) && (
                 <p className="text-xs leading-6 text-[#99794D]">
-                  Profil anak menunjukkan usia kurang dari batas penggunaan
-                  resep MPASI ini.
+                  Usia anak berada di luar rentang untuk resep MPASI ini.
                 </p>
               )}
 
@@ -299,14 +339,12 @@ const MenuRecipeDetail = ({ recipe }: MenuRecipeDetailProps) => {
             </h2>
 
             <div className="space-y-3">
-              {recipe.ingredients.map((ingredient) => {
-                const food = getFoodById(ingredient.foodId);
-
-                const available = pantryIds.includes(ingredient.foodId);
+              {ingredients.map((ingredient, index) => {
+                const available = pantryIds.includes(ingredient.ingredient_key);
 
                 return (
                   <div
-                    key={ingredient.foodId}
+                    key={`${ingredient.ingredient_key}-${index}`}
                     className="flex items-center justify-between gap-3 border-b border-[#EEF2EB] pb-3 last:border-none last:pb-0"
                   >
                     <div className="flex min-w-0 items-center gap-3">
@@ -323,7 +361,7 @@ const MenuRecipeDetail = ({ recipe }: MenuRecipeDetailProps) => {
                       </div>
 
                       <span className="text-sm text-[#557252]">
-                        {food?.name ?? ingredient.foodId}
+                        {ingredient.display_name}
                       </span>
                     </div>
 
@@ -391,8 +429,7 @@ const MenuRecipeDetail = ({ recipe }: MenuRecipeDetailProps) => {
             </div>
 
             <p className="mt-5 text-xs leading-6 text-[#829580]">
-              Berdasarkan bahan dan berat porsi contoh. Nilai berasal dari
-              katalog dummy, bukan analisis laboratorium.
+              Estimasi nutrisi untuk seluruh resep.
             </p>
           </section>
         </div>
@@ -404,7 +441,7 @@ const MenuRecipeDetail = ({ recipe }: MenuRecipeDetailProps) => {
             </h2>
 
             <ol className="space-y-5">
-              {recipe.steps.map((step, index) => (
+              {(recipe.steps ?? []).map((step, index) => (
                 <li key={index} className="flex items-start gap-4">
                   <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#E0ECD6] text-sm font-bold text-[#285C46]">
                     {index + 1}
@@ -428,7 +465,8 @@ const MenuRecipeDetail = ({ recipe }: MenuRecipeDetailProps) => {
             </div>
 
             <p className="text-sm leading-7 text-[#698165]">
-              {getRecipeTexture(recipe, ageMonths)}
+              {recipe.texture_label ||
+                "Sesuaikan tekstur dengan kemampuan makan anak."}
             </p>
 
             <p className="mt-3 text-xs leading-6 text-[#829580]">
@@ -446,27 +484,9 @@ const MenuRecipeDetail = ({ recipe }: MenuRecipeDetailProps) => {
               </h2>
             </div>
 
-            {allergens.length > 0 && (
-              <div className="mb-4 rounded-xl bg-[#FFF3E3] p-4">
-                <p className="text-xs font-bold text-[#906E43]">
-                  Potensi alergen
-                </p>
-
-                <p className="mt-1 text-sm text-[#906E43]">
-                  {allergens.join(", ")}
-                </p>
-              </div>
-            )}
-
-            <div className="space-y-3">
-              {recipe.tips.map((tip, index) => (
-                <div key={index} className="flex items-start gap-2">
-                  <Info className="mt-1 size-4 shrink-0 text-[#789174]" />
-
-                  <p className="text-sm leading-6 text-[#698165]">{tip}</p>
-                </div>
-              ))}
-            </div>
+            <p className="text-sm leading-6 text-[#698165]">
+              {recipe.disclaimer}
+            </p>
           </section>
         </div>
       </div>
@@ -484,7 +504,7 @@ const MenuRecipeDetail = ({ recipe }: MenuRecipeDetailProps) => {
 
             <p className="mt-2 text-sm leading-6 text-[#789174]">
               Sudah memasak menu ini? Catat hanya porsi yang benar-benar
-              dikonsumsi {selectedChild.name}.
+              dikonsumsi {selectedChild.nickname}.
             </p>
           </div>
 
@@ -564,9 +584,9 @@ const MenuRecipeDetail = ({ recipe }: MenuRecipeDetailProps) => {
                   className="h-11 w-full rounded-xl border border-[#DDE8D7] bg-white px-3 text-sm text-[#285C46] outline-none focus:border-[#5D8153]"
                   {...register("mealType")}
                 >
-                  {Object.entries(mealLabels).map(([value, label]) => (
+                  {mealTimes.map((value) => (
                     <option key={value} value={value}>
-                      {label}
+                      {mealTimeLabels[value]}
                     </option>
                   ))}
                 </select>
@@ -643,29 +663,6 @@ const MenuRecipeDetail = ({ recipe }: MenuRecipeDetailProps) => {
                 dimakan dalam proporsi yang sama. Jika konsumsi tiap bahan
                 berbeda, catat secara manual di G-NutriLog.
               </p>
-            </div>
-
-            <div className="space-y-2">
-              <label
-                htmlFor="menu-log-notes"
-                className="text-sm font-semibold text-[#285C46]"
-              >
-                Catatan
-              </label>
-
-              <textarea
-                id="menu-log-notes"
-                rows={3}
-                placeholder="Catatan tambahan tentang makanan..."
-                className="w-full resize-none rounded-xl border border-[#DDE8D7] bg-white px-4 py-3 text-sm text-[#285C46] outline-none focus:border-[#5D8153]"
-                {...register("notes")}
-              />
-
-              {errors.notes && (
-                <p role="alert" className="text-destructive text-xs">
-                  {errors.notes.message}
-                </p>
-              )}
             </div>
 
             <div className="space-y-2">
