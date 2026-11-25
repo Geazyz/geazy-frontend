@@ -1,205 +1,147 @@
 "use client";
 
-import {
-  CalendarDays,
-  Coffee,
-  Moon,
-  Sun,
-  Trash2,
-  Utensils,
-  type LucideIcon,
-} from "lucide-react";
+import { CalendarDays, Pencil, Trash2, Utensils } from "lucide-react";
+import { Button } from "@/shared/components/ui/button";
 import { toast } from "@/shared/components/ui/toast";
-import {
-  formatNutritionNumber,
-  getEntriesNutrition,
-  getFoodById,
-  getItemsNutrition,
-  mealLabels,
-} from "@/features/nutrilog/utils/nutrilog.utils";
-import type { MealType, NutrilogEntry } from "@/features/nutrilog/types/type";
+import { useDeleteFoodLogMutation } from "@/shared/repository/nutrilog/query";
+import { mealTimes, type FoodLogDTO } from "@/shared/repository/nutrilog/dto";
+import { mealTimeLabels } from "@/features/nutrilog/utils/api-nutrilog";
+import { formatNutritionNumber } from "@/features/nutrilog/utils/nutrilog.utils";
 
 interface NutrilogMealHistoryProps {
-  entries: NutrilogEntry[];
-  onDelete: (id: string) => void;
+  childId: string;
+  entries: FoodLogDTO[];
+  formOpen: boolean;
+  onEdit: (entry: FoodLogDTO) => void;
 }
 
-const mealIcons: Record<MealType, LucideIcon> = {
-  breakfast: Coffee,
-  lunch: Sun,
-  dinner: Moon,
-  snack: Utensils,
-};
-
-const NutrilogMealHistory = ({
+export default function NutrilogMealHistory({
+  childId,
   entries,
-  onDelete,
-}: NutrilogMealHistoryProps) => {
-  const handleDelete = (id: string) => {
-    const confirmed = window.confirm("Hapus catatan makanan ini?");
-
-    if (!confirmed) return;
-
-    onDelete(id);
-
-    toast.add({
-      title: "Catatan Dihapus",
-      description: "Riwayat makanan berhasil dihapus.",
-      type: "success",
-    });
-  };
-
-  const total = getEntriesNutrition(entries);
+  formOpen,
+  onEdit,
+}: NutrilogMealHistoryProps) {
+  const remove = useDeleteFoodLogMutation();
+  const disabled = formOpen || remove.isPending;
+  const sorted = [...entries].sort(
+    (a, b) => mealTimes.indexOf(a.meal_time) - mealTimes.indexOf(b.meal_time),
+  );
 
   return (
-    <section className="rounded-[24px] border border-[#E6ECE2] bg-white p-5 shadow-[0_3px_12px_rgba(30,70,45,0.03)] sm:p-6">
-      <div className="mb-6 flex items-start justify-between gap-3">
-        <div>
-          <div className="flex items-center gap-2">
-            <CalendarDays className="size-5 text-[#5D8153]" />
-
-            <h2 className="text-lg font-bold text-[#285C46]">
-              Riwayat Makanan
-            </h2>
-          </div>
-
-          <p className="mt-1 text-xs text-[#829580]">
-            Daftar makanan yang dicatat pada tanggal terpilih.
-          </p>
-        </div>
-
+    <section className="space-y-4 rounded-[24px] border border-[#E6ECE2] bg-white p-5 sm:p-6">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-primary flex items-center gap-2 text-lg font-bold">
+          <CalendarDays aria-hidden="true" className="size-5 text-[#5D8153]" />
+          Riwayat Makanan
+        </h2>
         <span className="rounded-full bg-[#EDF4E7] px-3 py-1.5 text-xs font-semibold text-[#5D8153]">
           {entries.length} catatan
         </span>
       </div>
-
-      {entries.length === 0 ? (
-        <div className="flex min-h-52 flex-col items-center justify-center gap-3 rounded-2xl bg-[#F8FAF5] p-6 text-center">
-          <Utensils className="size-10 text-[#A8C5A1]" />
-
-          <h3 className="text-sm font-semibold text-[#285C46]">
-            Belum ada makanan yang dicatat
-          </h3>
-
-          <p className="max-w-xs text-xs leading-6 text-[#829580]">
-            Tambahkan makanan yang telah dikonsumsi si kecil untuk mulai melihat
-            riwayat nutrisinya.
-          </p>
-        </div>
-      ) : (
-        <div className="space-y-4">
-          {entries.map((entry) => {
-            const Icon = mealIcons[entry.mealType];
-            const nutrition = getItemsNutrition(entry.items);
-
-            return (
-              <article
-                key={entry.id}
-                className="rounded-[20px] border border-[#E6ECE2] bg-[#FBFCF9] p-4 sm:p-5"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#E0ECD6]">
-                      <Icon
-                        className="size-5 text-[#285C46]"
-                        strokeWidth={1.7}
-                      />
-                    </div>
-
-                    <div>
-                      <h3 className="text-sm font-bold text-[#285C46]">
-                        {mealLabels[entry.mealType]}
-                      </h3>
-
-                      <p className="mt-1 text-xs text-[#829580]">
-                        {entry.items.length} bahan makanan
-                      </p>
-                    </div>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => handleDelete(entry.id)}
-                    aria-label={`Hapus catatan ${mealLabels[entry.mealType]}`}
-                    className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl text-[#C57B6C] transition-colors hover:bg-[#FBEDEA]"
-                  >
-                    <Trash2 className="size-4" />
-                  </button>
-                </div>
-
-                <div className="mt-4 space-y-2 border-t border-[#E6ECE2] pt-4">
-                  {entry.items.map((item, index) => {
-                    const food = getFoodById(item.foodId);
-
-                    return (
-                      <div
-                        key={`${entry.id}-${index}`}
-                        className="flex items-center justify-between gap-3 text-sm"
-                      >
-                        <span className="text-[#5D8153]">
-                          {food?.name ?? "Bahan tidak ditemukan"}
-                        </span>
-
-                        <span className="shrink-0 font-medium text-[#285C46] tabular-nums">
-                          {formatNutritionNumber(item.grams)} g
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
-
-                <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl bg-[#EDF5E8] p-3">
-                  <div>
-                    <p className="text-[11px] text-[#789174]">Energi</p>
-
-                    <p className="mt-1 text-sm font-bold text-[#285C46]">
-                      {formatNutritionNumber(nutrition.energyKcal)} kkal
-                    </p>
-                  </div>
-
-                  <div>
-                    <p className="text-[11px] text-[#789174]">Protein</p>
-
-                    <p className="mt-1 text-sm font-bold text-[#285C46]">
-                      {formatNutritionNumber(nutrition.proteinG)} g
-                    </p>
-                  </div>
-
-                  <div>
-                    <p className="text-[11px] text-[#789174]">Zat Besi</p>
-
-                    <p className="mt-1 text-sm font-bold text-[#285C46]">
-                      {formatNutritionNumber(nutrition.ironMg)} mg
-                    </p>
-                  </div>
-                </div>
-
-                {entry.notes && (
-                  <p className="mt-4 text-xs leading-6 text-[#789174]">
-                    {entry.notes}
-                  </p>
-                )}
-              </article>
-            );
-          })}
-
-          <div className="flex items-center justify-between gap-3 rounded-2xl bg-[#E0ECD6] p-4">
-            <div>
-              <p className="text-xs text-[#5D8153]">Total energi tercatat</p>
-
-              <p className="mt-1 text-xl font-bold text-[#285C46]">
-                {formatNutritionNumber(total.energyKcal)} kkal
-              </p>
-            </div>
-
-            <span className="text-right text-xs font-medium text-[#5D8153]">
-              {entries.length} catatan
-            </span>
-          </div>
+      {remove.isError && (
+        <p role="alert" className="text-destructive text-sm">
+          Gagal menghapus catatan. Silakan coba lagi.
+        </p>
+      )}
+      {sorted.length === 0 && (
+        <div className="flex min-h-44 flex-col items-center justify-center gap-3 rounded-xl bg-[#F8FAF5] p-6 text-sm text-[#789174]">
+          <Utensils aria-hidden="true" className="size-8" />
+          Belum ada makanan yang dicatat pada tanggal ini.
         </div>
       )}
+      {sorted.map((entry) => {
+        const meal = mealTimeLabels[entry.meal_time] ?? entry.meal_time;
+        const nutrients = entry.total_nutrients;
+        return (
+          <article
+            key={entry.id}
+            className="space-y-3 rounded-[20px] border border-[#E6ECE2] bg-[#FBFCF9] p-4 sm:p-5"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-primary font-semibold">{meal}</h3>
+              <div className="flex gap-1">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  disabled={disabled}
+                  aria-label={`Edit catatan ${meal}`}
+                  onClick={() => onEdit(entry)}
+                >
+                  <Pencil aria-hidden="true" className="size-4" />
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  disabled={disabled}
+                  aria-label={`Hapus catatan ${meal}`}
+                  onClick={() => {
+                    if (!window.confirm("Hapus catatan makanan ini?")) return;
+                    remove.mutate(
+                      { childId, logId: entry.id },
+                      {
+                        onSuccess: () =>
+                          toast.add({
+                            title: "Catatan makanan berhasil dihapus",
+                            type: "success",
+                          }),
+                      },
+                    );
+                  }}
+                >
+                  <Trash2
+                    aria-hidden="true"
+                    className="size-4 text-[#C57B6C]"
+                  />
+                </Button>
+              </div>
+            </div>
+            <ul className="space-y-2 border-t border-[#E6ECE2] pt-3">
+              {(entry.items ?? []).map((item, index) => (
+                <li
+                  key={`${item.tkpi_food_id}-${index}`}
+                  className="flex items-center justify-between gap-3 text-sm text-[#5D8153]"
+                >
+                  <span>
+                    {item.tkpi_food_name ||
+                      item.input_name ||
+                      item.tkpi_food_id}
+                  </span>
+                  <span className="shrink-0 tabular-nums">
+                    {formatNutritionNumber(item.grams)} g
+                  </span>
+                </li>
+              ))}
+            </ul>
+            {nutrients && (
+              <dl className="text-primary grid grid-cols-3 gap-2 rounded-xl bg-[#EDF5E8] p-3 text-xs sm:text-sm">
+                <div>
+                  <dt>Energi</dt>
+                  <dd className="font-semibold">
+                    {formatNutritionNumber(nutrients.energy_kcal ?? 0)} kkal
+                  </dd>
+                </div>
+                <div>
+                  <dt>Protein</dt>
+                  <dd className="font-semibold">
+                    {formatNutritionNumber(nutrients.protein_g ?? 0)} g
+                  </dd>
+                </div>
+                <div>
+                  <dt>Zat besi</dt>
+                  <dd className="font-semibold">
+                    {formatNutritionNumber(nutrients.iron_mg ?? 0)} mg
+                  </dd>
+                </div>
+              </dl>
+            )}
+            {entry.raw_text && (
+              <p className="text-xs text-[#789174]">{entry.raw_text}</p>
+            )}
+          </article>
+        );
+      })}
     </section>
   );
-};
-
-export default NutrilogMealHistory;
+}
