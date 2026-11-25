@@ -2,10 +2,9 @@
 
 import { useDashboardChild } from "./DashboardChildProvider";
 import { getLocalDateString } from "@/features/nutrilog/utils/nutrilog.utils";
-import {
-  useDashboardNutritionQuery,
-  useDashboardRecommendationsQuery,
-} from "@/shared/repository/dashboard/query";
+import { useDashboardRecommendationsQuery } from "@/shared/repository/dashboard/query";
+import { useDailySummaryQuery } from "@/shared/repository/nutrilog/query";
+import { totalLoggedNutrients } from "@/features/nutrilog/utils/api-nutrilog";
 import { useGrowthRecordsQuery } from "@/shared/repository/growth/query";
 import ChildSwitcher from "@/shared/components/ChildSwitcher";
 import EmptyDashboard from "@/features/dashboard/components/EmptyDashboard";
@@ -21,7 +20,7 @@ const Dashboard = () => {
   const childId = selectedChild?.id ?? "";
   const date = getLocalDateString();
   const growth = useGrowthRecordsQuery(childId);
-  const nutrition = useDashboardNutritionQuery(childId, date);
+  const nutrition = useDailySummaryQuery(childId, date);
   const menu = useDashboardRecommendationsQuery(
     selectedChild?.mpasi_eligible ? childId : "",
     date,
@@ -54,14 +53,7 @@ const Dashboard = () => {
     }))
     .sort((first, second) => first.measuredAt.localeCompare(second.measuredAt));
 
-  const totals = (nutrition.data?.logs ?? []).reduce(
-    (sum, log) => ({
-      energyKcal: sum.energyKcal + log.total_nutrients.energy_kcal,
-      proteinG: sum.proteinG + log.total_nutrients.protein_g,
-      ironMg: sum.ironMg + log.total_nutrients.iron_mg,
-    }),
-    { energyKcal: 0, proteinG: 0, ironMg: 0 },
-  );
+  const totals = totalLoggedNutrients(nutrition.data?.logs ?? []);
 
   return (
     <div className="space-y-5 sm:space-y-6">

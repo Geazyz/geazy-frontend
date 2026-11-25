@@ -55,6 +55,9 @@ const DashboardShell = ({ children, defaultOpen }: DashboardShellProps) => {
     <DashboardChildProvider
       enabled={
         pathname === "/dashboard" ||
+        pathname === "/nutrilog" ||
+        pathname === "/menu" ||
+        pathname.startsWith("/menu/") ||
         pathname === "/profile" ||
         pathname === "/growth"
       }
