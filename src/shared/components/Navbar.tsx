@@ -76,9 +76,6 @@ const Navbar = () => {
           <button
             data-nav-item
             type="button"
-            aria-label={isOpen ? "Tutup menu" : "Buka menu"}
-            aria-expanded={isOpen}
-            aria-controls={isOpen ? "mobile-navigation" : undefined}
             onClick={() => setIsOpen((prev) => !prev)}
             className="text-primary rounded-lg p-2 lg:hidden"
           >
