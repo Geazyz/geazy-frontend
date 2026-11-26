@@ -6,19 +6,11 @@ import { useState } from "react";
 import { Menu, X } from "lucide-react";
 import { useNavbarAnimation } from "@/shared/components/animations/navbar.animation";
 import { useNavbarScroll } from "@/shared/components/animations/navbar.scroll";
-
-const links = [
-  { label: "Beranda", href: "#hero" },
-  { label: "Mengapa Geazy", href: "#why-geazy" },
-  { label: "Kenali Geazy", href: "#know-geazy" },
-  { label: "Cara Kerja", href: "#how-it-works" },
-];
+import { links } from "@/shared/data/data";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
-
   const isScrolled = useNavbarScroll(40);
-
   const { navRef, mobileNavRef } = useNavbarAnimation(isOpen);
 
   return (
