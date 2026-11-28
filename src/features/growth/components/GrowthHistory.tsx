@@ -19,9 +19,6 @@ const GrowthHistory = ({
 }) => {
   const { measurements, selectedChild, records } = useGrowthData();
   const remove = useDeleteGrowthRecordMutation();
-  const disclaimer = records.data?.find(
-    (record) => record.disclaimer,
-  )?.disclaimer;
 
   const handleDelete = (id: string) => {
     if (!selectedChild || remove.isPending || editing) return;
@@ -196,11 +193,6 @@ const GrowthHistory = ({
             </table>
           </div>
         </>
-      )}
-      {disclaimer && (
-        <p className="border-t border-[#EDF1EA] px-5 py-4 text-xs text-[#6E866A]">
-          {disclaimer}
-        </p>
       )}
     </section>
   );

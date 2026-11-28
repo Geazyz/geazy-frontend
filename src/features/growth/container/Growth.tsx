@@ -70,12 +70,7 @@ function ChildGrowth({ child }: { child: ChildProfileDTO }) {
     <div className="space-y-6 pb-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-[#E0ECD6] px-3 py-1.5 text-xs font-semibold text-[#4E7954]">
-            <ChartNoAxesCombined className="size-3.5" />
-            Growth Monitoring
-          </div>
-
-          <h2 className="text-2xl font-bold tracking-tight text-[#285C46] sm:text-3xl">
+          <h2 className="text-primary text-2xl font-bold tracking-tight sm:text-3xl">
             Pantau Pertumbuhan
           </h2>
 
@@ -134,39 +129,6 @@ function ChildGrowth({ child }: { child: ChildProfileDTO }) {
           <GrowthHistory onEdit={setForm} editing={form !== null} />
         </>
       )}
-
-      <div className="flex items-start gap-3 rounded-[20px] border border-[#E3EAD9] bg-[#F0F5EB] p-4 sm:p-5">
-        <Info className="mt-0.5 size-5 shrink-0 text-[#5D8153]" />
-
-        <div className="space-y-2">
-          <h3 className="text-sm font-semibold text-[#285C46]">
-            Tentang Pemantauan Pertumbuhan
-          </h3>
-
-          <p className="text-xs leading-6 text-[#6E866A] sm:text-sm">
-            G-Growth membantu mencatat hasil pengukuran anak secara berkala.
-            Perubahan angka pada grafik belum dapat digunakan untuk menentukan
-            status gizi atau mendiagnosis gangguan pertumbuhan.
-          </p>
-
-          <p className="text-xs leading-6 text-[#6E866A] sm:text-sm">
-            Untuk interpretasi pertumbuhan berdasarkan standar WHO, diperlukan
-            tanggal lahir, jenis kelamin, jenis pengukuran, dan data referensi
-            yang sesuai. Konsultasikan kekhawatiran pertumbuhan dengan tenaga
-            kesehatan.
-          </p>
-
-          <a
-            href="https://www.who.int/tools/child-growth-standards"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-[#285C46] hover:underline"
-          >
-            Pelajari standar pertumbuhan WHO
-            <ArrowRight className="size-3.5" />
-          </a>
-        </div>
-      </div>
     </div>
   );
 }
