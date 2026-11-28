@@ -29,7 +29,7 @@ export default function WelcomeCard({ childName }: { childName: string }) {
             </Link>
             <Link
               href="/growth"
-              className="text-primary inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl border border-[#ADC6A5] bg-white/85 px-4 text-sm font-semibold transition-colors hover:bg-white"
+              className="text-primary inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl border border-[#ADC6A5] bg-white/85 px-4 text-sm font-semibold transition-all hover:-translate-y-0.5 hover:bg-white active:translate-y-0"
             >
               <Plus className="size-4" />
               Pengukuran

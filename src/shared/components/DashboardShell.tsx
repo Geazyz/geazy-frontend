@@ -26,7 +26,7 @@ const DashboardShell = ({ children, defaultOpen }: DashboardShellProps) => {
       onOpenChange={setOpen}
       style={
         {
-          "--sidebar-width": "17rem",
+          "--sidebar-width": "20rem",
           "--sidebar-width-icon": "3.5rem",
           "--sidebar": "#FFFFFF",
           "--sidebar-foreground": "#285C46",

@@ -2,14 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import {
-  ArrowRight,
-  Baby,
-  CalendarDays,
-  Info,
-  NotebookPen,
-  Plus,
-} from "lucide-react";
+import { ArrowRight, Baby, CalendarDays, Plus } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
 import ChildSwitcher from "@/shared/components/ChildSwitcher";
 import NutrilogSummary from "@/features/nutrilog/components/NutrilogSummary";
@@ -88,12 +81,7 @@ function ChildNutrilog({ child }: { child: ChildProfileDTO }) {
     <div className="space-y-6 pb-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-[#E0ECD6] px-3 py-1.5 text-xs font-semibold text-[#4E7954]">
-            <NotebookPen className="size-3.5" />
-            Nutrition Tracking
-          </div>
-
-          <h2 className="text-2xl font-bold tracking-tight text-[#285C46] sm:text-3xl">
+          <h2 className="text-primary text-2xl font-bold tracking-tight sm:text-3xl">
             Catatan Nutrisi
           </h2>
 
@@ -102,20 +90,8 @@ function ChildNutrilog({ child }: { child: ChildProfileDTO }) {
           </p>
         </div>
 
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <div className="w-full sm:w-44">
-            <ChildSwitcher compact />
-          </div>
-
-          <Button
-            type="button"
-            onClick={() => setForm("new")}
-            disabled={!selectedDate || form !== null}
-            className="h-11 cursor-pointer gap-2 rounded-xl border border-[#285C46] bg-[#F5D8A6] px-4 font-semibold text-[#285C46] hover:bg-[#EDCC94]"
-          >
-            <Plus className="size-4" />
-            Catat Makanan
-          </Button>
+        <div className="w-full sm:w-44">
+          <ChildSwitcher compact />
         </div>
       </div>
 
@@ -156,6 +132,16 @@ function ChildNutrilog({ child }: { child: ChildProfileDTO }) {
       )}
       {summary.data && <NutrilogSummary summary={summary.data} />}
 
+      <Button
+        type="button"
+        onClick={() => setForm("new")}
+        disabled={!selectedDate || form !== null}
+        className="h-11 w-full cursor-pointer gap-2 rounded-xl border border-[#285C46] bg-[#F5D8A6] px-4 font-semibold text-[#285C46] hover:bg-[#EDCC94] sm:w-auto"
+      >
+        <Plus className="size-4" />
+        Catat Makanan
+      </Button>
+
       {form && selectedDate && (
         <FoodEntryForm
           key={form === "new" ? form : form.id}
@@ -191,33 +177,6 @@ function ChildNutrilog({ child }: { child: ChildProfileDTO }) {
           onEdit={setForm}
         />
       )}
-
-      <div className="flex items-start gap-3 rounded-[20px] border border-[#E3EAD9] bg-[#F0F5EB] p-4 sm:p-5">
-        <Info className="mt-0.5 size-5 shrink-0 text-[#5D8153]" />
-
-        <div className="space-y-2">
-          <h3 className="text-sm font-semibold text-[#285C46]">
-            Tentang Analisis Nutrisi
-          </h3>
-
-          <p className="text-xs leading-6 text-[#6E866A] sm:text-sm">
-            G-NutriLog menghitung estimasi kandungan makanan berdasarkan jenis
-            bahan dan porsi yang kamu catat. Pastikan porsi merupakan jumlah
-            yang dikonsumsi, bukan sekadar jumlah yang disajikan.
-          </p>
-
-          <p className="text-xs leading-6 text-[#6E866A] sm:text-sm">
-            Perhitungan menggunakan data komposisi pangan TKPI dan porsi yang
-            dikonfirmasi. Ringkasan mencakup makanan yang dicatat pada tanggal
-            terpilih.
-          </p>
-
-          <p className="text-xs leading-6 text-[#6E866A] sm:text-sm">
-            Jika kamu memiliki kekhawatiran mengenai pola makan atau pertumbuhan
-            anak, konsultasikan dengan tenaga kesehatan.
-          </p>
-        </div>
-      </div>
     </div>
   );
 }

@@ -120,12 +120,7 @@ const MenuPage = () => {
     <div className="space-y-6 pb-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-[#E0ECD6] px-3 py-1.5 text-xs font-semibold text-[#4E7954]">
-            <Sparkles className="size-3.5" />
-            MPASI Menu Explorer
-          </div>
-
-          <h2 className="text-2xl font-bold tracking-tight text-[#285C46] sm:text-3xl">
+          <h2 className="text-primary text-2xl font-bold tracking-tight sm:text-3xl">
             Jelajahi Menu MPASI
           </h2>
 
@@ -145,12 +140,7 @@ const MenuPage = () => {
 
         <div className="relative flex items-center justify-between gap-6">
           <div className="max-w-xl">
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-white/70 px-3 py-1.5 text-xs font-semibold text-[#4F7958]">
-              <ChefHat className="size-4" />
-              Inspirasi Masakan Si Kecil
-            </div>
-
-            <h3 className="text-2xl font-extrabold tracking-tight text-[#285C46] sm:text-3xl">
+            <h3 className="text-primary text-2xl font-extrabold tracking-tight sm:text-3xl">
               Masak Apa Hari Ini?
             </h3>
 
@@ -419,13 +409,6 @@ const MenuPage = () => {
           </section>
         </>
       )}
-
-      <div className="rounded-[20px] border border-[#E2EAD9] bg-[#F0F5EB] p-4 text-xs leading-6 text-[#6E866A] sm:p-5">
-        G-Menu merupakan fitur inspirasi resep. Pastikan bahan telah
-        diperkenalkan dengan tepat, tidak menimbulkan reaksi alergi, dimasak
-        sempurna, dan memiliki tekstur yang sesuai dengan kemampuan makan anak.
-        {query.data?.disclaimer}
-      </div>
     </div>
   );
 };

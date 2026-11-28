@@ -17,7 +17,6 @@ const GrowthSummaryCard = ({
         >
           <Icon className="size-5 text-[#4C7954]" strokeWidth={1.8} />
         </div>
-
         <Link href="/growth" className="hover:text-primary text-[#8DA486]">
           <ArrowUpRight className="size-4" />
         </Link>

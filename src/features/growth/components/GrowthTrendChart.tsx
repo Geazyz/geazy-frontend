@@ -195,11 +195,6 @@ const GrowthTrendChart = () => {
           </p>
         </div>
       )}
-
-      <p className="mt-4 text-xs leading-5 text-[#8A9B88]">
-        Grafik menunjukkan perubahan hasil pengukuran dari waktu ke waktu, bukan
-        kurva referensi WHO.
-      </p>
     </section>
   );
 };

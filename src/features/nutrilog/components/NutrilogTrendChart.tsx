@@ -108,11 +108,6 @@ const NutrilogTrendChart = ({ data }: NutrilogTrendChartProps) => {
           Memuat periode pengamatan...
         </div>
       )}
-
-      <p className="mt-4 text-xs leading-5 text-[#899A85]">
-        Grafik memakai hingga 30 catatan terbaru. Tanggal dengan riwayat yang
-        belum lengkap ditampilkan tanpa nilai.
-      </p>
     </section>
   );
 };

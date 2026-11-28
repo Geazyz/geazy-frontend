@@ -1,7 +1,6 @@
 "use client";
 
 import { Baby, ChevronDown } from "lucide-react";
-import { useDashboardData } from "@/shared/store/dashboard.store";
 import { useDashboardChild } from "@/features/dashboard/container/DashboardChildProvider";
 
 interface ChildSwitcherProps {
@@ -10,21 +9,15 @@ interface ChildSwitcherProps {
 
 export default function ChildSwitcher({ compact = false }: ChildSwitcherProps) {
   const dashboard = useDashboardChild();
-  const local = useDashboardData();
-  const childrenList = dashboard
-    ? (dashboard.children.data ?? []).map((child) => ({
-        id: child.id,
-        name: child.nickname,
-        ageLabel: `${child.age_months} bulan`,
-      }))
-    : local.childrenList;
-  const selectedChildId = dashboard
-    ? (dashboard.selectedChild?.id ?? "")
-    : local.selectedChildId;
+  const childrenList = (dashboard?.children.data ?? []).map((child) => ({
+    id: child.id,
+    name: child.nickname,
+    ageLabel: `${child.age_months} bulan`,
+  }));
+  const selectedChildId = dashboard?.selectedChild?.id ?? "";
   const selectedChild = childrenList.find(
     (child) => child.id === selectedChildId,
   );
-  const setSelectedChildId = dashboard?.selectChild ?? local.setSelectedChildId;
   const emptyLabel = dashboard?.children.isPending
     ? "Memuat profil…"
     : "Belum ada profil";
@@ -49,7 +42,7 @@ export default function ChildSwitcher({ compact = false }: ChildSwitcherProps) {
 
       <select
         value={selectedChildId}
-        onChange={(event) => setSelectedChildId(event.target.value)}
+        onChange={(event) => dashboard?.selectChild(event.target.value)}
         disabled={childrenList.length === 0}
         className="absolute inset-0 size-full cursor-pointer opacity-0"
       >

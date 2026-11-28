@@ -93,9 +93,6 @@ const NutrilogSummary = ({ summary }: NutrilogSummaryProps) => {
           </div>
         </div>
       )}
-      {summary.disclaimer && (
-        <p className="text-xs text-[#789174]">{summary.disclaimer}</p>
-      )}
 
       <div className="flex flex-wrap gap-2">
         <span className="rounded-full bg-[#E6EFE0] px-3 py-2 text-xs font-medium text-[#416C4C]">

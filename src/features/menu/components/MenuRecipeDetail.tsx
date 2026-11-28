@@ -252,451 +252,428 @@ const RecipeContent = ({
         </div>
       </div>
 
-      <section className="overflow-hidden rounded-[28px] border border-[#E6ECE2] bg-white">
-        <div className="grid grid-cols-1 lg:grid-cols-2">
-          <RecipeArtwork
-            artwork={isSnack ? "banana" : "soup"}
-            className="min-h-60 lg:min-h-90"
-          />
+      <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-12">
+        <section className="flex min-w-0 overflow-hidden rounded-[24px] border border-[#E6ECE2] bg-white lg:col-span-7">
+          <div className="grid w-full grid-cols-1 sm:grid-cols-[2fr_3fr]">
+            <RecipeArtwork
+              artwork={isSnack ? "banana" : "soup"}
+              className="min-h-48 sm:min-h-60"
+            />
 
-          <div className="flex flex-col justify-center p-6 sm:p-8">
-            <div className="mb-4 inline-flex w-fit items-center gap-2 rounded-full bg-[#E0ECD6] px-3 py-1.5 text-xs font-semibold text-[#4F7958]">
-              <ChefHat className="size-4" />
-              {isSnack ? "Camilan MPASI" : "Menu Utama MPASI"}
-            </div>
+            <div className="flex min-w-0 flex-col justify-center p-5 xl:p-7">
+              <div className="mb-4 inline-flex w-fit items-center gap-2 rounded-full bg-[#E0ECD6] px-3 py-1.5 text-xs font-semibold text-[#4F7958]">
+                <ChefHat className="size-4" />
+                {isSnack ? "Camilan MPASI" : "Menu Utama MPASI"}
+              </div>
 
-            <h1 className="text-3xl font-extrabold tracking-tight text-[#285C46] sm:text-4xl">
-              {recipe.title}
-            </h1>
+              <h1 className="text-3xl font-extrabold tracking-tight text-[#285C46] xl:text-4xl">
+                {recipe.title}
+              </h1>
 
-            <div className="mt-6 flex flex-wrap gap-2">
-              <span className="rounded-full bg-[#F0F5EC] px-3 py-2 text-xs font-semibold text-[#5D8153]">
-                ±{formatNutritionNumber(recipeNutrition.energyKcal)} kkal
-              </span>
-            </div>
+              <div className="mt-6 flex flex-wrap gap-2">
+                <span className="rounded-full bg-[#F0F5EC] px-3 py-2 text-xs font-semibold text-[#5D8153]">
+                  ±{formatNutritionNumber(recipeNutrition.energyKcal)} kkal
+                </span>
+              </div>
 
-            <button
-              type="button"
-              onClick={() => toggleFavorite(selectedChildId, recipe.recipe_id)}
-              aria-pressed={isFavorite}
-              className="mt-6 inline-flex w-fit cursor-pointer items-center gap-2 text-sm font-semibold text-[#5D8153] hover:text-[#285C46]"
-            >
-              <Heart
-                className={`size-5 ${
-                  isFavorite ? "fill-[#D47E78] text-[#D47E78]" : ""
-                }`}
-              />
+              <button
+                type="button"
+                onClick={() =>
+                  toggleFavorite(selectedChildId, recipe.recipe_id)
+                }
+                aria-pressed={isFavorite}
+                className="mt-6 inline-flex w-fit cursor-pointer items-center gap-2 text-sm font-semibold text-[#5D8153] hover:text-[#285C46]"
+              >
+                <Heart
+                  className={`size-5 ${
+                    isFavorite ? "fill-[#D47E78] text-[#D47E78]" : ""
+                  }`}
+                />
 
-              {isFavorite ? "Tersimpan di Favorit" : "Simpan ke Favorit"}
-            </button>
-          </div>
-        </div>
-      </section>
-
-      {(isAgeUnknown ||
-        isTooYoung ||
-        isTooOld ||
-        excludedIngredients.length > 0) && (
-        <div className="rounded-[20px] border border-[#E6D1B0] bg-[#FFF5E7] p-4">
-          <div className="flex items-start gap-3">
-            <ShieldAlert className="mt-0.5 size-5 shrink-0 text-[#A47A42]" />
-
-            <div className="space-y-2">
-              <h2 className="text-sm font-bold text-[#8F6838]">
-                Periksa Kesesuaian Resep
-              </h2>
-
-              {isAgeUnknown && (
-                <p className="text-xs leading-6 text-[#99794D]">
-                  Usia anak belum dapat ditentukan. Lengkapi profil sebelum
-                  mencatat resep.
-                </p>
-              )}
-
-              {(isTooYoung || isTooOld) && (
-                <p className="text-xs leading-6 text-[#99794D]">
-                  Usia anak berada di luar rentang untuk resep MPASI ini.
-                </p>
-              )}
-
-              {excludedIngredients.length > 0 && (
-                <p className="text-xs leading-6 text-[#99794D]">
-                  Resep mengandung bahan yang telah dimasukkan ke daftar
-                  pengecualian. Pencatatan dinonaktifkan sampai bahan tersebut
-                  ditinjau kembali.
-                </p>
-              )}
+                {isFavorite ? "Tersimpan di Favorit" : "Simpan ke Favorit"}
+              </button>
             </div>
           </div>
-        </div>
-      )}
+        </section>
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-        <div className="space-y-6 lg:col-span-5">
-          <section className="rounded-[24px] border border-[#E6ECE2] bg-white p-5 sm:p-6">
-            <h2 className="mb-5 text-lg font-bold text-[#285C46]">
-              Bahan Makanan
-            </h2>
+        <section className="rounded-[24px] border border-[#E6ECE2] bg-[#F0F5EC] p-5 sm:p-6 lg:col-span-5">
+          <h2 className="mb-5 text-lg font-bold text-[#285C46]">
+            Estimasi Nutrisi
+          </h2>
 
-            <div className="space-y-3">
-              {ingredients.map((ingredient, index) => {
-                const available = pantryIds.includes(ingredient.ingredient_key);
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
+            {[
+              {
+                label: "Energi",
+                value: recipeNutrition.energyKcal,
+                unit: "kkal",
+              },
+              {
+                label: "Protein",
+                value: recipeNutrition.proteinG,
+                unit: "g",
+              },
+              {
+                label: "Lemak",
+                value: recipeNutrition.fatG,
+                unit: "g",
+              },
+              {
+                label: "Karbohidrat",
+                value: recipeNutrition.carbohydrateG,
+                unit: "g",
+              },
+              {
+                label: "Zat Besi",
+                value: recipeNutrition.ironMg,
+                unit: "mg",
+              },
+            ].map((item) => (
+              <div key={item.label} className="rounded-xl bg-white p-3">
+                <p className="text-xs text-[#829580]">{item.label}</p>
 
-                return (
-                  <div
-                    key={`${ingredient.ingredient_key}-${index}`}
-                    className="flex items-center justify-between gap-3 border-b border-[#EEF2EB] pb-3 last:border-none last:pb-0"
-                  >
-                    <div className="flex min-w-0 items-center gap-3">
-                      <div
-                        className={`flex size-8 shrink-0 items-center justify-center rounded-lg ${
-                          available ? "bg-[#E0ECD6]" : "bg-[#F2F4EF]"
-                        }`}
-                      >
-                        {available ? (
-                          <Check className="size-4 text-[#5D8153]" />
-                        ) : (
-                          <Utensils className="size-4 text-[#9AA897]" />
-                        )}
-                      </div>
+                <p className="mt-1 text-lg font-bold text-[#285C46]">
+                  {formatNutritionNumber(item.value)}
+                  <span className="ml-1 text-xs font-normal text-[#829580]">
+                    {item.unit}
+                  </span>
+                </p>
+              </div>
+            ))}
+          </div>
 
-                      <span className="text-sm text-[#557252]">
-                        {ingredient.display_name}
-                      </span>
-                    </div>
+          <p className="mt-5 text-xs leading-6 text-[#829580]">
+            Estimasi nutrisi untuk seluruh resep.
+          </p>
+        </section>
 
-                    <span className="shrink-0 text-sm font-semibold text-[#285C46]">
-                      {formatNutritionNumber(ingredient.grams)} g
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
+        {(isAgeUnknown ||
+          isTooYoung ||
+          isTooOld ||
+          excludedIngredients.length > 0) && (
+          <div className="rounded-[20px] border border-[#E6D1B0] bg-[#FFF5E7] p-4 lg:col-span-full">
+            <div className="flex items-start gap-3">
+              <ShieldAlert className="mt-0.5 size-5 shrink-0 text-[#A47A42]" />
 
-            {pantryIds.length > 0 && (
-              <p className="mt-5 rounded-xl bg-[#F5F8F1] p-3 text-xs leading-6 text-[#789174]">
-                {missingIngredients.length === 0
-                  ? "Semua bahan telah kamu tandai tersedia."
-                  : `${missingIngredients.length} bahan belum ditandai tersedia di rumah.`}
-              </p>
-            )}
-          </section>
+              <div className="space-y-2">
+                <h2 className="text-sm font-bold text-[#8F6838]">
+                  Periksa Kesesuaian Resep
+                </h2>
 
-          <section className="rounded-[24px] border border-[#E6ECE2] bg-white p-5 sm:p-6">
-            <h2 className="mb-5 text-lg font-bold text-[#285C46]">
-              Estimasi Nutrisi
-            </h2>
-
-            <div className="grid grid-cols-2 gap-4">
-              {[
-                {
-                  label: "Energi",
-                  value: recipeNutrition.energyKcal,
-                  unit: "kkal",
-                },
-                {
-                  label: "Protein",
-                  value: recipeNutrition.proteinG,
-                  unit: "g",
-                },
-                {
-                  label: "Lemak",
-                  value: recipeNutrition.fatG,
-                  unit: "g",
-                },
-                {
-                  label: "Karbohidrat",
-                  value: recipeNutrition.carbohydrateG,
-                  unit: "g",
-                },
-                {
-                  label: "Zat Besi",
-                  value: recipeNutrition.ironMg,
-                  unit: "mg",
-                },
-              ].map((item) => (
-                <div key={item.label}>
-                  <p className="text-xs text-[#829580]">{item.label}</p>
-
-                  <p className="mt-1 text-lg font-bold text-[#285C46]">
-                    {formatNutritionNumber(item.value)}
-                    <span className="ml-1 text-xs font-normal text-[#829580]">
-                      {item.unit}
-                    </span>
+                {isAgeUnknown && (
+                  <p className="text-xs leading-6 text-[#99794D]">
+                    Usia anak belum dapat ditentukan. Lengkapi profil sebelum
+                    mencatat resep.
                   </p>
-                </div>
-              ))}
-            </div>
+                )}
 
-            <p className="mt-5 text-xs leading-6 text-[#829580]">
-              Estimasi nutrisi untuk seluruh resep.
-            </p>
-          </section>
-        </div>
-
-        <div className="space-y-6 lg:col-span-7">
-          <section className="rounded-[24px] border border-[#E6ECE2] bg-white p-5 sm:p-6">
-            <h2 className="mb-6 text-lg font-bold text-[#285C46]">
-              Cara Memasak
-            </h2>
-
-            <ol className="space-y-5">
-              {(recipe.steps ?? []).map((step, index) => (
-                <li key={index} className="flex items-start gap-4">
-                  <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#E0ECD6] text-sm font-bold text-[#285C46]">
-                    {index + 1}
-                  </div>
-
-                  <p className="pt-1 text-sm leading-7 text-[#698165]">
-                    {step}
+                {(isTooYoung || isTooOld) && (
+                  <p className="text-xs leading-6 text-[#99794D]">
+                    Usia anak berada di luar rentang untuk resep MPASI ini.
                   </p>
-                </li>
-              ))}
-            </ol>
-          </section>
+                )}
 
-          <section className="rounded-[24px] border border-[#E6ECE2] bg-white p-5 sm:p-6">
-            <div className="mb-4 flex items-center gap-2">
-              <Baby className="size-5 text-[#5D8153]" />
-
-              <h2 className="text-lg font-bold text-[#285C46]">
-                Penyesuaian Tekstur
-              </h2>
+                {excludedIngredients.length > 0 && (
+                  <p className="text-xs leading-6 text-[#99794D]">
+                    Resep mengandung bahan yang telah dimasukkan ke daftar
+                    pengecualian. Pencatatan dinonaktifkan sampai bahan tersebut
+                    ditinjau kembali.
+                  </p>
+                )}
+              </div>
             </div>
-
-            <p className="text-sm leading-7 text-[#698165]">
-              {recipe.texture_label ||
-                "Sesuaikan tekstur dengan kemampuan makan anak."}
-            </p>
-
-            <p className="mt-3 text-xs leading-6 text-[#829580]">
-              Usia hanya panduan awal. Sesuaikan ukuran, kekentalan, dan tekstur
-              dengan kemampuan makan anak yang sebenarnya.
-            </p>
-          </section>
-
-          <section className="rounded-[24px] border border-[#E6ECE2] bg-white p-5 sm:p-6">
-            <div className="mb-4 flex items-center gap-2">
-              <ShieldAlert className="size-5 text-[#B0874E]" />
-
-              <h2 className="text-lg font-bold text-[#285C46]">
-                Catatan Keamanan
-              </h2>
-            </div>
-
-            <p className="text-sm leading-6 text-[#698165]">
-              {recipe.disclaimer}
-            </p>
-          </section>
-        </div>
-      </div>
-
-      <section className="rounded-[24px] border border-[#DCE8D4] bg-white p-5 sm:p-6">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <div>
-            <div className="flex items-center gap-2">
-              <NotebookPen className="size-5 text-[#5D8153]" />
-
-              <h2 className="text-lg font-bold text-[#285C46]">
-                Catat ke G-NutriLog
-              </h2>
-            </div>
-
-            <p className="mt-2 text-sm leading-6 text-[#789174]">
-              Sudah memasak menu ini? Catat hanya porsi yang benar-benar
-              dikonsumsi {selectedChild.nickname}.
-            </p>
-          </div>
-
-          {!isLogged && (
-            <Button
-              type="button"
-              disabled={cannotRecord}
-              onClick={() => setIsLogOpen((open) => !open)}
-              className="h-11 cursor-pointer gap-2 rounded-xl border border-[#285C46] bg-[#F5D8A6] px-5 font-semibold text-[#285C46] hover:bg-[#EDCC94]"
-            >
-              <NotebookPen className="size-4" />
-
-              {isLogOpen ? "Tutup Form" : "Catat Konsumsi"}
-            </Button>
-          )}
-        </div>
-
-        {isLogged && (
-          <div className="mt-5 flex flex-col gap-3 rounded-2xl bg-[#E0ECD6] p-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-2 text-sm font-semibold text-[#285C46]">
-              <Check className="size-5" />
-              Catatan berhasil disimpan.
-            </div>
-
-            <Link
-              href="/nutrilog"
-              className="inline-flex items-center gap-2 text-sm font-bold text-[#285C46] hover:underline"
-            >
-              Buka G-NutriLog
-              <ArrowRight className="size-4" />
-            </Link>
           </div>
         )}
 
-        {isLogOpen && !isLogged && (
-          <form
-            onSubmit={handleSubmit(onSubmit)}
-            className="mt-6 space-y-5 border-t border-[#E8EDE4] pt-6"
-            noValidate
-          >
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <section className="rounded-[24px] border border-[#E6ECE2] bg-white p-5 sm:p-6 lg:col-span-5">
+          <h2 className="mb-5 text-lg font-bold text-[#285C46]">
+            Bahan Makanan
+          </h2>
+
+          <div className="space-y-3">
+            {ingredients.map((ingredient, index) => {
+              const available = pantryIds.includes(ingredient.ingredient_key);
+
+              return (
+                <div
+                  key={`${ingredient.ingredient_key}-${index}`}
+                  className="flex items-center justify-between gap-3 border-b border-[#EEF2EB] pb-3 last:border-none last:pb-0"
+                >
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div
+                      className={`flex size-8 shrink-0 items-center justify-center rounded-lg ${
+                        available ? "bg-[#E0ECD6]" : "bg-[#F2F4EF]"
+                      }`}
+                    >
+                      {available ? (
+                        <Check className="size-4 text-[#5D8153]" />
+                      ) : (
+                        <Utensils className="size-4 text-[#9AA897]" />
+                      )}
+                    </div>
+
+                    <span className="text-sm text-[#557252]">
+                      {ingredient.display_name}
+                    </span>
+                  </div>
+
+                  <span className="shrink-0 text-sm font-semibold text-[#285C46]">
+                    {formatNutritionNumber(ingredient.grams)} g
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+
+          {pantryIds.length > 0 && (
+            <p className="mt-5 rounded-xl bg-[#F5F8F1] p-3 text-xs leading-6 text-[#789174]">
+              {missingIngredients.length === 0
+                ? "Semua bahan telah kamu tandai tersedia."
+                : `${missingIngredients.length} bahan belum ditandai tersedia di rumah.`}
+            </p>
+          )}
+        </section>
+
+        <section className="rounded-[24px] border border-[#E6ECE2] bg-white p-5 sm:p-6 lg:col-span-7">
+          <h2 className="mb-6 text-lg font-bold text-[#285C46]">
+            Cara Memasak
+          </h2>
+
+          <ol className="space-y-5">
+            {(recipe.steps ?? []).map((step, index) => (
+              <li key={index} className="flex items-start gap-4">
+                <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#E0ECD6] text-sm font-bold text-[#285C46]">
+                  {index + 1}
+                </div>
+
+                <p className="pt-1 text-sm leading-7 text-[#698165]">{step}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section className="rounded-[24px] border border-[#E6ECE2] bg-[#F8FAF5] p-5 sm:p-6 lg:col-span-4">
+          <div className="mb-4 flex items-center gap-2">
+            <Baby className="size-5 text-[#5D8153]" />
+
+            <h2 className="text-lg font-bold text-[#285C46]">
+              Penyesuaian Tekstur
+            </h2>
+          </div>
+
+          <p className="text-sm leading-7 text-[#698165]">
+            {recipe.texture_label ||
+              "Sesuaikan tekstur dengan kemampuan makan anak."}
+          </p>
+        </section>
+
+        <section className="rounded-[24px] border border-[#DCE8D4] bg-white p-5 sm:p-6 lg:col-span-8">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <div className="flex items-center gap-2">
+                <NotebookPen className="size-5 text-[#5D8153]" />
+
+                <h2 className="text-lg font-bold text-[#285C46]">
+                  Catat ke G-NutriLog
+                </h2>
+              </div>
+
+              <p className="mt-2 text-sm leading-6 text-[#789174]">
+                Sudah memasak menu ini? Catat hanya porsi yang benar-benar
+                dikonsumsi {selectedChild.nickname}.
+              </p>
+            </div>
+
+            {!isLogged && (
+              <Button
+                type="button"
+                disabled={cannotRecord}
+                onClick={() => setIsLogOpen((open) => !open)}
+                className="h-11 cursor-pointer gap-2 rounded-xl border border-[#285C46] bg-[#F5D8A6] px-5 font-semibold text-[#285C46] hover:bg-[#EDCC94]"
+              >
+                <NotebookPen className="size-4" />
+
+                {isLogOpen ? "Tutup Form" : "Catat Konsumsi"}
+              </Button>
+            )}
+          </div>
+
+          {isLogged && (
+            <div className="mt-5 flex flex-col gap-3 rounded-2xl bg-[#E0ECD6] p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center gap-2 text-sm font-semibold text-[#285C46]">
+                <Check className="size-5" />
+                Catatan berhasil disimpan.
+              </div>
+
+              <Link
+                href="/nutrilog"
+                className="inline-flex items-center gap-2 text-sm font-bold text-[#285C46] hover:underline"
+              >
+                Buka G-NutriLog
+                <ArrowRight className="size-4" />
+              </Link>
+            </div>
+          )}
+
+          {isLogOpen && !isLogged && (
+            <form
+              onSubmit={handleSubmit(onSubmit)}
+              className="mt-6 space-y-5 border-t border-[#E8EDE4] pt-6"
+              noValidate
+            >
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <label
+                    htmlFor="menu-log-date"
+                    className="flex items-center gap-2 text-sm font-semibold text-[#285C46]"
+                  >
+                    <CalendarDays className="size-4" />
+                    Tanggal Makan
+                  </label>
+
+                  <Input
+                    id="menu-log-date"
+                    type="date"
+                    max={getLocalDateString()}
+                    aria-invalid={!!errors.date}
+                    className="h-11 rounded-xl border-[#DDE8D7]"
+                    {...register("date")}
+                  />
+
+                  {errors.date && (
+                    <p role="alert" className="text-destructive text-xs">
+                      {errors.date.message}
+                    </p>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  <label
+                    htmlFor="menu-log-type"
+                    className="text-sm font-semibold text-[#285C46]"
+                  >
+                    Waktu Makan
+                  </label>
+
+                  <select
+                    id="menu-log-type"
+                    className="h-11 w-full rounded-xl border border-[#DDE8D7] bg-white px-3 text-sm text-[#285C46] outline-none focus:border-[#5D8153]"
+                    {...register("mealType")}
+                  >
+                    {mealTimes.map((value) => (
+                      <option key={value} value={value}>
+                        {mealTimeLabels[value]}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
               <div className="space-y-2">
                 <label
-                  htmlFor="menu-log-date"
-                  className="flex items-center gap-2 text-sm font-semibold text-[#285C46]"
+                  htmlFor="menu-consumed-percent"
+                  className="text-sm font-semibold text-[#285C46]"
                 >
-                  <CalendarDays className="size-4" />
-                  Tanggal Makan
+                  Estimasi Porsi yang Dimakan
                 </label>
 
-                <Input
-                  id="menu-log-date"
-                  type="date"
-                  max={getLocalDateString()}
-                  aria-invalid={!!errors.date}
-                  className="h-11 rounded-xl border-[#DDE8D7]"
-                  {...register("date")}
-                />
+                <select
+                  id="menu-consumed-percent"
+                  className="h-11 w-full rounded-xl border border-[#DDE8D7] bg-white px-3 text-sm text-[#285C46] outline-none focus:border-[#5D8153]"
+                  {...register("consumedPercent", {
+                    valueAsNumber: true,
+                  })}
+                >
+                  <option value={100}>100% — Seluruh resep</option>
 
-                {errors.date && (
+                  <option value={75}>75% — Sekitar tiga perempat</option>
+
+                  <option value={50}>50% — Sekitar setengah</option>
+
+                  <option value={25}>25% — Sekitar seperempat</option>
+                </select>
+
+                {errors.consumedPercent && (
                   <p role="alert" className="text-destructive text-xs">
-                    {errors.date.message}
+                    {errors.consumedPercent.message}
                   </p>
                 )}
               </div>
 
+              <div className="rounded-2xl bg-[#EDF5E8] p-4">
+                <p className="mb-4 text-sm font-bold text-[#285C46]">
+                  Estimasi Nutrisi yang Dikonsumsi
+                </p>
+
+                <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+                  {[
+                    {
+                      label: "Energi",
+                      value: consumedNutrition.energyKcal,
+                      unit: "kkal",
+                    },
+                    {
+                      label: "Protein",
+                      value: consumedNutrition.proteinG,
+                      unit: "g",
+                    },
+                    {
+                      label: "Zat Besi",
+                      value: consumedNutrition.ironMg,
+                      unit: "mg",
+                    },
+                  ].map((item) => (
+                    <div key={item.label}>
+                      <p className="text-xs text-[#789174]">{item.label}</p>
+
+                      <p className="mt-1 text-lg font-bold text-[#285C46]">
+                        {formatNutritionNumber(item.value)}{" "}
+                        <span className="text-xs font-normal">{item.unit}</span>
+                      </p>
+                    </div>
+                  ))}
+                </div>
+
+                <p className="mt-4 text-xs leading-5 text-[#789174]">
+                  Perhitungan mengasumsikan seluruh bahan tercampur merata dan
+                  dimakan dalam proporsi yang sama. Jika konsumsi tiap bahan
+                  berbeda, catat secara manual di G-NutriLog.
+                </p>
+              </div>
+
               <div className="space-y-2">
-                <label
-                  htmlFor="menu-log-type"
-                  className="text-sm font-semibold text-[#285C46]"
-                >
-                  Waktu Makan
+                <label className="flex cursor-pointer items-start gap-3 text-sm leading-6 text-[#5D8153]">
+                  <input
+                    type="checkbox"
+                    className="mt-1 size-4 shrink-0 accent-[#285C46]"
+                    {...register("reviewed")}
+                  />
+
+                  <span>
+                    Saya telah memeriksa bahan, kemungkinan alergi, kematangan,
+                    dan tekstur makanan sebelum diberikan.
+                  </span>
                 </label>
 
-                <select
-                  id="menu-log-type"
-                  className="h-11 w-full rounded-xl border border-[#DDE8D7] bg-white px-3 text-sm text-[#285C46] outline-none focus:border-[#5D8153]"
-                  {...register("mealType")}
-                >
-                  {mealTimes.map((value) => (
-                    <option key={value} value={value}>
-                      {mealTimeLabels[value]}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <label
-                htmlFor="menu-consumed-percent"
-                className="text-sm font-semibold text-[#285C46]"
-              >
-                Estimasi Porsi yang Dimakan
-              </label>
-
-              <select
-                id="menu-consumed-percent"
-                className="h-11 w-full rounded-xl border border-[#DDE8D7] bg-white px-3 text-sm text-[#285C46] outline-none focus:border-[#5D8153]"
-                {...register("consumedPercent", {
-                  valueAsNumber: true,
-                })}
-              >
-                <option value={100}>100% — Seluruh resep</option>
-
-                <option value={75}>75% — Sekitar tiga perempat</option>
-
-                <option value={50}>50% — Sekitar setengah</option>
-
-                <option value={25}>25% — Sekitar seperempat</option>
-              </select>
-
-              {errors.consumedPercent && (
-                <p role="alert" className="text-destructive text-xs">
-                  {errors.consumedPercent.message}
-                </p>
-              )}
-            </div>
-
-            <div className="rounded-2xl bg-[#EDF5E8] p-4">
-              <p className="mb-4 text-sm font-bold text-[#285C46]">
-                Estimasi Nutrisi yang Dikonsumsi
-              </p>
-
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-                {[
-                  {
-                    label: "Energi",
-                    value: consumedNutrition.energyKcal,
-                    unit: "kkal",
-                  },
-                  {
-                    label: "Protein",
-                    value: consumedNutrition.proteinG,
-                    unit: "g",
-                  },
-                  {
-                    label: "Zat Besi",
-                    value: consumedNutrition.ironMg,
-                    unit: "mg",
-                  },
-                ].map((item) => (
-                  <div key={item.label}>
-                    <p className="text-xs text-[#789174]">{item.label}</p>
-
-                    <p className="mt-1 text-lg font-bold text-[#285C46]">
-                      {formatNutritionNumber(item.value)}{" "}
-                      <span className="text-xs font-normal">{item.unit}</span>
-                    </p>
-                  </div>
-                ))}
+                {errors.reviewed && (
+                  <p role="alert" className="text-destructive text-xs">
+                    {errors.reviewed.message}
+                  </p>
+                )}
               </div>
 
-              <p className="mt-4 text-xs leading-5 text-[#789174]">
-                Perhitungan mengasumsikan seluruh bahan tercampur merata dan
-                dimakan dalam proporsi yang sama. Jika konsumsi tiap bahan
-                berbeda, catat secara manual di G-NutriLog.
-              </p>
-            </div>
-
-            <div className="space-y-2">
-              <label className="flex cursor-pointer items-start gap-3 text-sm leading-6 text-[#5D8153]">
-                <input
-                  type="checkbox"
-                  className="mt-1 size-4 shrink-0 accent-[#285C46]"
-                  {...register("reviewed")}
-                />
-
-                <span>
-                  Saya telah memeriksa bahan, kemungkinan alergi, kematangan,
-                  dan tekstur makanan sebelum diberikan.
-                </span>
-              </label>
-
-              {errors.reviewed && (
-                <p role="alert" className="text-destructive text-xs">
-                  {errors.reviewed.message}
-                </p>
-              )}
-            </div>
-
-            <Button
-              type="submit"
-              disabled={isSubmitting || cannotRecord}
-              className="h-12 w-full cursor-pointer gap-2 rounded-xl border border-[#285C46] bg-[#F5D8A6] text-base font-semibold text-[#285C46] hover:bg-[#EDCC94]"
-            >
-              <Check className="size-5" />
-              Simpan ke G-NutriLog
-            </Button>
-          </form>
-        )}
-      </section>
+              <Button
+                type="submit"
+                disabled={isSubmitting || cannotRecord}
+                className="h-12 w-full cursor-pointer gap-2 rounded-xl border border-[#285C46] bg-[#F5D8A6] text-base font-semibold text-[#285C46] hover:bg-[#EDCC94]"
+              >
+                <Check className="size-5" />
+                Simpan ke G-NutriLog
+              </Button>
+            </form>
+          )}
+        </section>
+      </div>
     </div>
   );
 };

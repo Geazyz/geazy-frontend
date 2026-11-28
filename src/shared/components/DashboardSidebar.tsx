@@ -39,8 +39,8 @@ function NavigationGroup({
   const { isMobile, setOpenMobile } = useSidebar();
 
   return (
-    <SidebarGroup className="px-3 py-2">
-      <SidebarGroupLabel className="text-[11px] font-bold tracking-[.12em] text-[#829681] uppercase">
+    <SidebarGroup className="px-3 py-2 group-data-[collapsible=icon]:px-1">
+      <SidebarGroupLabel className="text-[11px] font-bold tracking-[.12em] text-[#829681] uppercase group-data-[collapsible=icon]:hidden">
         {title}
       </SidebarGroupLabel>
 
@@ -56,6 +56,7 @@ function NavigationGroup({
                 <SidebarMenuButton
                   size="lg"
                   isActive={active}
+                  aria-label={item.title}
                   tooltip={item.title}
                   render={
                     <Link
@@ -65,13 +66,13 @@ function NavigationGroup({
                       }}
                     />
                   }
-                  className="hover:text-primary data-[active=true]:text-primary text-secondary-dark h-11 rounded-xl px-3 group-data-[collapsible=icon]:mx-auto hover:bg-[#EFF5EB] data-[active=true]:bg-[#E0ECD6] data-[active=true]:font-semibold"
+                  className="hover:text-primary data-[active=true]:text-primary text-secondary-dark h-11 rounded-xl px-3 group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:justify-center hover:bg-[#EFF5EB] data-[active=true]:bg-[#E0ECD6] data-[active=true]:font-semibold"
                 >
                   <Icon
                     className="size-5! shrink-0"
                     strokeWidth={active ? 2 : 1.8}
                   />
-                  <span>{item.title}</span>
+                  <span className="group-data-[collapsible=icon]:hidden">{item.title}</span>
                   {active && (
                     <ChevronRight className="ml-auto size-4! group-data-[collapsible=icon]:hidden" />
                   )}
@@ -134,6 +135,7 @@ export default function DashboardSidebar() {
             <SidebarMenuButton
               type="button"
               size="lg"
+              aria-label={logout.isPending ? "Sedang keluar" : "Keluar"}
               tooltip="Keluar"
               disabled={logout.isPending}
               onClick={() =>
@@ -144,15 +146,17 @@ export default function DashboardSidebar() {
                   },
                 })
               }
-              className="text-primary h-11 cursor-pointer rounded-xl bg-red-200 px-3 font-semibold transition-colors duration-200 group-data-[collapsible=icon]:mx-auto hover:bg-red-300"
+              className="text-primary h-11 cursor-pointer rounded-xl bg-red-200 px-3 font-semibold transition-colors duration-200 group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:justify-center hover:bg-red-300"
             >
               <LogOut className="size-5! shrink-0" />
-              <span>{logout.isPending ? "Sedang keluar…" : "Keluar"}</span>
+              <span className="group-data-[collapsible=icon]:hidden">
+                {logout.isPending ? "Sedang keluar…" : "Keluar"}
+              </span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
         {logout.isError && (
-          <p role="alert" className="text-destructive text-xs">
+          <p role="alert" className="text-destructive text-xs group-data-[collapsible=icon]:sr-only">
             Gagal keluar. Silakan coba lagi.
           </p>
         )}
