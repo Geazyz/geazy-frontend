@@ -2,14 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import {
-  ArrowRight,
-  Baby,
-  CalendarDays,
-  Info,
-  NotebookPen,
-  Plus,
-} from "lucide-react";
+import { ArrowRight, Baby, CalendarDays, Plus } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
 import ChildSwitcher from "@/shared/components/ChildSwitcher";
 import NutrilogSummary from "@/features/nutrilog/components/NutrilogSummary";
@@ -97,20 +90,8 @@ function ChildNutrilog({ child }: { child: ChildProfileDTO }) {
           </p>
         </div>
 
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <div className="w-full sm:w-44">
-            <ChildSwitcher compact />
-          </div>
-
-          <Button
-            type="button"
-            onClick={() => setForm("new")}
-            disabled={!selectedDate || form !== null}
-            className="h-11 cursor-pointer gap-2 rounded-xl border border-[#285C46] bg-[#F5D8A6] px-4 font-semibold text-[#285C46] hover:bg-[#EDCC94]"
-          >
-            <Plus className="size-4" />
-            Catat Makanan
-          </Button>
+        <div className="w-full sm:w-44">
+          <ChildSwitcher compact />
         </div>
       </div>
 
@@ -150,6 +131,16 @@ function ChildNutrilog({ child }: { child: ChildProfileDTO }) {
         />
       )}
       {summary.data && <NutrilogSummary summary={summary.data} />}
+
+      <Button
+        type="button"
+        onClick={() => setForm("new")}
+        disabled={!selectedDate || form !== null}
+        className="h-11 w-full cursor-pointer gap-2 rounded-xl border border-[#285C46] bg-[#F5D8A6] px-4 font-semibold text-[#285C46] hover:bg-[#EDCC94] sm:w-auto"
+      >
+        <Plus className="size-4" />
+        Catat Makanan
+      </Button>
 
       {form && selectedDate && (
         <FoodEntryForm
