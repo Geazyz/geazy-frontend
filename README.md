@@ -30,14 +30,6 @@ Siapkan Node.js 20.9 atau lebih baru serta npm. Jalankan perintah berikut dari d
 npm ci
 ```
 
-Buat file `.env.local` di direktori utama dan isi URL dasar API beserta prefiks versinya.
-
-```dotenv
-NEXT_PUBLIC_API_URL=https://geazy-api.bccdev.id/api/v1
-```
-
-`.env.example` juga mencantumkan `BETTER_AUTH_SECRET`. Integrasi sesi Geazy saat ini menggunakan API backend, sehingga variabel tersebut tidak diperlukan untuk menjalankan frontend.
-
 ```bash
 npm run dev
 ```
