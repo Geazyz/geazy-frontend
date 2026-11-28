@@ -468,25 +468,6 @@ const RecipeContent = ({
               {recipe.texture_label ||
                 "Sesuaikan tekstur dengan kemampuan makan anak."}
             </p>
-
-            <p className="mt-3 text-xs leading-6 text-[#829580]">
-              Usia hanya panduan awal. Sesuaikan ukuran, kekentalan, dan tekstur
-              dengan kemampuan makan anak yang sebenarnya.
-            </p>
-          </section>
-
-          <section className="rounded-[24px] border border-[#E6ECE2] bg-white p-5 sm:p-6">
-            <div className="mb-4 flex items-center gap-2">
-              <ShieldAlert className="size-5 text-[#B0874E]" />
-
-              <h2 className="text-lg font-bold text-[#285C46]">
-                Catatan Keamanan
-              </h2>
-            </div>
-
-            <p className="text-sm leading-6 text-[#698165]">
-              {recipe.disclaimer}
-            </p>
           </section>
         </div>
       </div>
