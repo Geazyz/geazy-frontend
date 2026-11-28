@@ -66,12 +66,7 @@ const Profile = () => {
     <div className="space-y-6 pb-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-[#E0ECD6] px-3 py-1.5 text-xs font-semibold text-[#4E7954]">
-            <HeartHandshake className="size-3.5" />
-            Family Profile
-          </div>
-
-          <h1 className="text-2xl font-bold tracking-tight text-[#285C46] sm:text-3xl">
+          <h1 className="text-primary text-2xl font-bold tracking-tight sm:text-3xl">
             Profil Keluarga
           </h1>
 
@@ -82,19 +77,11 @@ const Profile = () => {
       </div>
 
       <section className="relative overflow-hidden rounded-[28px] bg-[#E0ECD6] p-6 sm:p-8">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-16 -right-14 size-64 rounded-full border-35 border-white/20"
-        />
+        <div className="pointer-events-none absolute -top-16 -right-14 size-64 rounded-full border-35 border-white/20" />
 
         <div className="relative flex items-center justify-between gap-6">
           <div className="max-w-xl">
-            <div className="mb-4 inline-flex w-fit items-center gap-2 rounded-full bg-white/70 px-3 py-1.5 text-xs font-semibold text-[#4F7958]">
-              <UsersRound className="size-4" />
-              Keluarga Geazy
-            </div>
-
-            <h2 className="text-2xl font-extrabold tracking-tight text-[#285C46] sm:text-3xl">
+            <h2 className="text-primary text-2xl font-extrabold tracking-tight sm:text-3xl">
               Tumbuh Bersama Keluarga
             </h2>
 
