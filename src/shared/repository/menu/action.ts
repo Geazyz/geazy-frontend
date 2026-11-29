@@ -24,7 +24,7 @@ async function requestMenu<T>(config: AxiosRequestConfig) {
     const status = error.response?.status;
     throw new Error(
       status
-        ? `${message || "Permintaan G-Menu gagal."} (HTTP ${status})`
+        ? message || "Permintaan G-Menu gagal."
         : "Tidak dapat terhubung ke API G-Menu.",
     );
   });

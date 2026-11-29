@@ -41,7 +41,7 @@ async function requestNutrilog<T>(config: AxiosRequestConfig) {
           )
           .filter(Boolean)
       : [];
-    throw new Error([`${message} (HTTP ${status})`, ...details].join(" "));
+    throw new Error([message, ...details].join(" "));
   });
 
   if (!response) throw new Error("Sesi tidak tersedia.");
