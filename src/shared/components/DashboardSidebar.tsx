@@ -72,7 +72,9 @@ function NavigationGroup({
                     className="size-5! shrink-0"
                     strokeWidth={active ? 2 : 1.8}
                   />
-                  <span className="group-data-[collapsible=icon]:hidden">{item.title}</span>
+                  <span className="group-data-[collapsible=icon]:hidden">
+                    {item.title}
+                  </span>
                   {active && (
                     <ChevronRight className="ml-auto size-4! group-data-[collapsible=icon]:hidden" />
                   )}
@@ -103,7 +105,7 @@ export default function DashboardSidebar() {
           className="flex h-11 items-center gap-2 px-1 group-data-[collapsible=icon]:justify-center"
         >
           <Image
-            src="/logo.webp"
+            src="/logo.svg"
             alt="Logo Geazy"
             width={36}
             height={36}
@@ -156,7 +158,10 @@ export default function DashboardSidebar() {
           </SidebarMenuItem>
         </SidebarMenu>
         {logout.isError && (
-          <p role="alert" className="text-destructive text-xs group-data-[collapsible=icon]:sr-only">
+          <p
+            role="alert"
+            className="text-destructive text-xs group-data-[collapsible=icon]:sr-only"
+          >
             Gagal keluar. Silakan coba lagi.
           </p>
         )}

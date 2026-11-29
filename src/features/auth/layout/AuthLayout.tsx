@@ -22,7 +22,7 @@ const AuthLayout = ({ children }: { children: ReactNode }) => {
             className="flex items-center gap-2"
           >
             <Image
-              src="/logo.webp"
+              src="/logo.svg"
               alt="Geazy Logo"
               width={48}
               height={48}

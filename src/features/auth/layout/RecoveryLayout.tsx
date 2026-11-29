@@ -8,7 +8,7 @@ const RecoveryLayout = ({ children }: { children: ReactNode }) => {
       <div className="flex w-full max-w-120 flex-col items-center gap-6 sm:gap-8">
         <Link href="/" className="flex items-center gap-2">
           <Image
-            src="/logo.webp"
+            src="/logo.svg"
             alt="Geazy Logo"
             width={48}
             height={48}

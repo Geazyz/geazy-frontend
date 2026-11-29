@@ -23,10 +23,10 @@ const Navbar = () => {
           <div className="flex shrink-0 items-center gap-2">
             <Image
               data-nav-item
-              src="/logo.webp"
+              src="/logo.svg"
               alt="Geazy Logo"
-              width={68}
-              height={68}
+              width={58}
+              height={58}
               className="navbar-logo object-contain select-none"
               draggable={false}
               priority
