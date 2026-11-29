@@ -1,0 +1,72 @@
+name: Frontend CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - main
+      - staging
+  pull_request:
+    branches:
+      - main
+      - staging
+
+jobs:
+  verify:
+    name: Typecheck and Build Verification
+    runs-on: self-hosted
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Run Typecheck and Production Build
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE":/app \
+            -v frontend-npm-cache:/root/.npm \
+            -w /app \
+            -e NEXT_PUBLIC_API_URL="https://geazy-api.bccdev.id/api/v1" \
+            -e NEXT_TELEMETRY_DISABLED=1 \
+            node:20-alpine \
+            sh -c "npm ci && npx next typegen && npx tsc --noEmit && npm run build; rc=\$?; rm -rf node_modules .next; exit \$rc"
+
+  deploy:
+    name: Deploy to Staging VM
+    needs: verify
+    if: github.event_name == 'push'
+    runs-on: self-hosted
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Sync Frontend to Deployment Directory
+        run: |
+          DEPLOY_DIR="/home/dev/geazy/geazy-frontend"
+          mkdir -p "$DEPLOY_DIR"
+          rsync -av --delete \
+            --exclude='.env' \
+            --exclude='.env.local' \
+            --exclude='.git' \
+            --exclude='node_modules' \
+            --exclude='.next' \
+            "$GITHUB_WORKSPACE/" "$DEPLOY_DIR/"
+
+      - name: Build and Restart Frontend Service
+        run: |
+          cd /home/dev/geazy/geazy-frontend
+          docker compose --env-file .env up -d --build frontend
+
+      - name: Health Check Verification
+        run: |
+          echo "Verifying frontend health on staging VM..."
+          for i in $(seq 1 15); do
+            STATUS=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:3000/ || true)
+            if [ "$STATUS" = "200" ]; then
+              echo "Frontend health check passed with HTTP 200 OK on attempt $i."
+              exit 0
+            fi
+            echo "Attempt $i: HTTP $STATUS, retrying in 2 seconds..."
+            sleep 2
+          done
+          echo "Health check failed."
+          docker compose logs --tail 50 frontend
+          exit 1
